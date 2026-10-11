@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const TOKEN_KEY = 'auth-token';
-const ROLE_KEY = 'user-role';
+const KEY = 'user-role';
 const AUTHOR_ID_KEY = 'author-id';
 const API_ROUTE = '/api';
 
@@ -207,7 +207,7 @@ function getToken() {
 
 function getUserRole() {
     if (global.window && global.window.sessionStorage) {
-        return sessionStorage.getItem(ROLE_KEY);
+        return sessionStorage.getItem(KEY);
     }
 }
 

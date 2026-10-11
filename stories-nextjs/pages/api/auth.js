@@ -14,7 +14,7 @@ export default async function (req, res){
     let password = decrypt(encryptedData);
        
     let credentials = {
-        emailId: body.emailId,
+        emailAddress: body.emailId,
         password: password
     }
 

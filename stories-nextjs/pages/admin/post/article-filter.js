@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Modal, Button, TextInput, Select, Group } from '@mantine/core';
-import { getAllAuthors, getCategories, getStatus } from "../../../services/admin";
+import { getAuthorOptions, getCategories, getStatus } from "../../../services/admin";
 
 const ArticleFilter = ({onFilter, onClearFilter}) => {
 
@@ -16,7 +16,7 @@ const ArticleFilter = ({onFilter, onClearFilter}) => {
     useEffect(() => {
 		(async() => {
 
-			const authors = await getAllAuthors();
+			const authors = await getAuthorOptions();
 			const categories = await getCategories();
 			const status = await getStatus();
 			

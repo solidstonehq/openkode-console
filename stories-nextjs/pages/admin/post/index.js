@@ -165,10 +165,10 @@ function Post() {
 										</div>
 										
 										<h5 className="post-title font-weight-900 mb-20">
-											{(userRole  !== 'ROLE_AUTHOR' || story.status !== 'review') &&
+											{(userRole  !== 'AUTHOR' || story.status !== 'review') &&
 												<a href="javascript:void(0);" onClick = {() => createStory(story)} className="article-description">{story.title}</a>
 											}
-											{userRole  === 'ROLE_AUTHOR' && story.status === 'review' &&
+											{userRole  === 'AUTHOR' && story.status === 'review' &&
 												<p className="article-description">{story.title}</p>
 											}
 										</h5>

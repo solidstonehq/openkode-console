@@ -9,7 +9,7 @@ export {
     deleteArticle,
     getAuthors,
     getAuthor,
-    getAllAuthors,
+    getAuthorOptions,
     getStatus,
     getCategories,
     getCategoryMap,
@@ -21,6 +21,7 @@ export {
     saveAuthor,
     modifyAuthor,
     getUsers,
+    getUserOptions,
     getUser,
     getRole,
     saveUser,
@@ -72,8 +73,9 @@ export {
 };
 
 const TOKEN_KEY = 'auth-token';
-const ROLE_KEY = 'user-role';
+const USER_ROLE_KEY = 'user-role';
 const AUTHOR_ID_KEY = 'author-id';
+const USERNAME_KEY = 'username-key'
 
 //Cache
 const categoryMap = new Map();
@@ -136,11 +138,8 @@ async function deleteArticle(id) {
 
 async function getAuthors(from, limit, filter = false) {
     try{
-        const { data } = await get(`authors?from=${from}&limit=${limit}`);
-            
-        const authors = filter ? data.map(author =>{ return { value: author.id, label: author.name} }) : data;
-        
-        return authors;
+        const { data } = await get(`authors?from=${from}&limit=${limit}`);            
+        return data;
     } catch (e) {
         throw e;
     }
@@ -150,7 +149,7 @@ function clearAuthorCache() {
     authors = [];
 }
 
-async function getAllAuthors() {
+async function getAuthorOptions() {
 
     if (authors && authors.length > 0) return authors;
 
@@ -201,7 +200,7 @@ async function getStatus() {
 }
 
 async function getRole() {
-    return ['ROLE_ADMIN', 'ROLE_EDITOR', 'ROLE_USER', 'ROLE_AUTHOR', 'ROLE_STAFF']
+    return ['ADMIN', 'EDITOR', 'USER', 'AUTHOR', 'STAFF']
 }
 
 async function getCategories() {
@@ -214,6 +213,14 @@ async function getCategories() {
             {
                 value: 'article',
                 label: 'Article'
+            },
+            {
+                value: 'tech-stack',
+                label: 'Tech Stack'
+            },
+            {
+                value: 'news',
+                label: 'News'
             }
         ]
 
@@ -284,12 +291,11 @@ async function login(emailId, password) {
             throw new Error(data.message);
         }
 
-        const { authorId, token, role } = data;
+        const { username, token, role } = data;
         
         if(token){
             sessionStorage.setItem(TOKEN_KEY, token);
-            sessionStorage.setItem(ROLE_KEY, role);
-            sessionStorage.setItem(AUTHOR_ID_KEY, authorId);
+            sessionStorage.setItem(USER_ROLE_KEY, role);
         }
     } 
     catch (e) {
@@ -299,7 +305,7 @@ async function login(emailId, password) {
 
 async function logout() {
     sessionStorage.removeItem(TOKEN_KEY);
-    sessionStorage.removeItem(ROLE_KEY);
+    sessionStorage.removeItem(USER_ROLE_KEY);
     sessionStorage.removeItem(AUTHOR_ID_KEY);
     window.location = '/login-page';
 }
@@ -359,6 +365,18 @@ async function getUsers(filter = false) {
     try{
         const { data } = await get(`users`);
         return data;
+    } catch (e) {
+        throw e;
+    }
+}
+
+async function getUserOptions(role) {
+    try{
+        const { data } = await get(`users?role=${role}`);
+        
+        const users = data.map(user =>{ return { value: user.id, label: user.name} });
+        
+        return users;
     } catch (e) {
         throw e;
     }

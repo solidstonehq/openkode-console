@@ -2,7 +2,7 @@ import { Button, Grid, Card } from '@mantine/core';
 import { useState, useEffect, useRef } from 'react';
 import { Box, Select, TextInput, Textarea } from '@mantine/core';
 import { ChevronLeft } from 'tabler-icons-react';
-import { deleteArticle, getArticle, getAllAuthors, getCategories, getStatus, modifyArticle, saveArticle } from "../../../services/admin";
+import { deleteArticle, getArticle, getAuthorOptions, getCategories, getStatus, modifyArticle, saveArticle } from "../../../services/admin";
 import { useRouter } from 'next/router';
 import Layer from "../../../components/common/layer";
 import DeleteButton from "../../../components/common/DeleteButton";
@@ -52,7 +52,7 @@ function Story() {
 					article = await getArticle(id);
 				}
 
-				const authors = await getAllAuthors();
+				const authors = await getAuthorOptions();
 				const categories = await getCategories();
 				const status = await getStatus();
 
@@ -62,7 +62,7 @@ function Story() {
 					title: article ? article.title : '',
 					description: article ? article.description : '',
 					content: article ? article.content : '',
-					status: article ? article.status : userRole === 'ROLE_AUTHOR' ? status[0] : '',
+					status: article ? article.status : userRole === 'AUTHOR' ? status[0] : '',
 					authorId: article ? String(article.authorId) : '',
 					category: article ? article.category : '',
 					imageUrl: article ? article.imageUrl : '',
@@ -90,15 +90,12 @@ function Story() {
 	},[router.isReady]);
 
 	useEffect(() => {
-		if(userRole  === 'ROLE_AUTHOR'){
+		if(userRole  === 'AUTHOR'){
 
 			async function fetchMyAPI() {
-				const userAuthorId = await getAuthorId();
-
 				const payload = {
 					...story,
-					status: 'draft',
-					authorId: userAuthorId ? userAuthorId : ''
+					status: 'draft'					
 				};
 				
 				setStory(payload);
@@ -116,8 +113,8 @@ function Story() {
 			descriptionRequired: !article.description.trim(),
 			categoryRequired: !article.category.trim(),
 			contentRequired: !article.content.trim(),
-			...(userRole  !== 'ROLE_AUTHOR' && { authorRequired: !article.authorId.trim() }),
-			...(userRole  !== 'ROLE_AUTHOR'&& { statusRequired: !article.status.trim() }),
+			...(userRole  !== 'AUTHOR' && { authorRequired: !article.authorId.trim() }),
+			...(userRole  !== 'AUTHOR'&& { statusRequired: !article.status.trim() }),
         };
 		
 		setIsFormValid(!Object.values(newErrors).filter((e) => !!e).length)
@@ -174,7 +171,7 @@ function Story() {
 					<ChevronLeft className="text-muted" size={18} /> <span className="text-muted">Posts</span>
 				</div>
 				<div>
-				{userRole === 'ROLE_AUTHOR' &&
+				{userRole === 'AUTHOR' &&
 					<Button 
 						size="xs"
 						className="mr-10"
@@ -237,7 +234,7 @@ function Story() {
 					label="Author"
 					className={"mb-20"}
 					placeholder="Author"
-					disabled={userRole === 'ROLE_AUTHOR'}
+					disabled={userRole === 'AUTHOR'}
 					searchable
 					nothingFound="No options"
 					value={story.authorId}
@@ -260,7 +257,7 @@ function Story() {
 					label="Status"
 					className={"mb-20"}
 					placeholder="Status"
-					disabled={userRole === 'ROLE_AUTHOR'}
+					disabled={userRole === 'AUTHOR'}
 					searchable
 					nothingFound="No options"
 					value={story.status}

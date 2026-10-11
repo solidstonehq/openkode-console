@@ -1,10 +1,10 @@
-import {  ActionIcon, Badge, Box, Button, Card, Grid, Group, TextInput, Textarea } from '@mantine/core';
+import {  ActionIcon, Badge, Box, Button, Card, Grid, Group, TextInput, Textarea, Select } from '@mantine/core';
 import { useState, useEffect, useRef  } from 'react';
 import Layer from "../../../components/common/layer";
 import ImageLoader from "../../../components/common/imageLoader";
 import Notify from "../../../components/notification/notify";
 import { ChevronLeft, CirclePlus, X } from 'tabler-icons-react';
-import { getAuthor, modifyAuthor, saveAuthor } from "../../../services/admin";
+import { getAuthor, modifyAuthor, saveAuthor, getUserOptions } from "../../../services/admin";
 import { useRouter } from 'next/router';
 
 function CreateAuthor() {
@@ -13,15 +13,20 @@ function CreateAuthor() {
 		slug: '',
 		name: '', 
 		description: '', 
-		email: '',
+		emailAddress: '',
 		mobile: '',
-		profileImage: '',
-		socialLinks: []
+		imageUrl: '',
+		socialLinks: [],
+		userId: ''
     });
 	const [authorId, setAuthorId] = useState('');
 	const [isFormValid, setIsFormValid] = useState(false);
 	const links = useRef(null);
     const router = useRouter();
+
+	const [records, setRecords] = useState({
+		users: []
+	});
 
     useEffect(() => {
 		(async() => {
@@ -33,23 +38,30 @@ function CreateAuthor() {
 			if(id !== 'create') {
 				author = await getAuthor(id);
 			}
-			
-			
+
+			const users = await getUserOptions('AUTHOR');
+						
 			const payload = {
 				...author,
 				slug: author ? author.slug : '',
 				name: author ? author.name : '', 
 				description: author ? author.description : '',
-				email: author ? author.email : '', 
+				emailAddress: author ? author.emailAddress : '', 
 				mobile: author ? author.mobile : '',
-				profileImage: author ? author.profileImage : '',
-				socialLinks: author && author.socialLinks ? author.socialLinks : []
+				imageUrl: author ? author.imageUrl : '',
+				socialLinks: author && author.socialLinks ? author.socialLinks : [],
+				userId: author ? author.userId : ''
 			};
+
+			const recordData = {
+					...records,
+					users
+				}
 			
+			setRecords(recordData);
 			setAuthorId(author ? author.id : '');
 			setAuthor(payload);
 			validate(payload);
-
 		}
 		})();
 
@@ -70,7 +82,7 @@ function CreateAuthor() {
 			const data = {
 				...author,
 				mobile: author.mobile,
-				email: author.email
+				emailAddress: author.emailAddress
 			};
 			
 			authorId ? await modifyAuthor(data, authorId) : await saveAuthor(data);
@@ -86,8 +98,8 @@ function CreateAuthor() {
 			slugRequired: !author.slug.trim(),
 			nameRequired: !author.name.trim(), 
 			descriptionRequired: !author.description.trim(), 
-			emailRequired: !author.email.trim(),
-			//profileImageRequired: !author.profileImage.trim()
+			emailAddressRequired: !author.emailAddress.trim(),
+			//imageUrlRequired: !author.imageUrl.trim()
 			// socialLinksRequired: !author.socialLinks.trim()
         };
 		
@@ -147,15 +159,27 @@ function CreateAuthor() {
 								   value={author.description} 
 								   onChange={(event) => updateValue('description', event.currentTarget.value)} />
 						
-						<TextInput className={"mb-20"} label="Email" placeholder="Email" value={author.email} onChange={(event) => updateValue('email', event.currentTarget.value)} />
+						<TextInput className={"mb-20"} label="Email Address" placeholder="emailAddress" value={author.emailAddress} onChange={(event) => updateValue('emailAddress', event.currentTarget.value)} />
 						
 						<TextInput className={"mb-20"} label="Contact" placeholder="Contact" value={author.mobile} onChange={(event) => updateValue('mobile', event.currentTarget.value)} />
 				
 						<ImageLoader 
 						        type={"profile"}
-								imageUrl={author.profileImage} 
-								updateCoverImage = {(url) => {updateValue('profileImage', url)}} 
+								imageUrl={author.imageUrl} 
+								updateCoverImage = {(url) => {updateValue('imageUrl', url)}} 
 						/>
+
+						<Select
+							label="Users"
+							className={"mb-20"}
+							placeholder="User"
+							searchable
+							nothingFound="No options"
+							value={author.userId}
+							onChange={(event) => updateValue('userId', event)}
+							data={records.users}
+							clearable
+						/>	
 
 						<div className="d-flex justify-content-between mb-20">
 			
@@ -167,7 +191,6 @@ function CreateAuthor() {
 							}} color="blue" style={{ marginTop: '3%' }}>
 							<CirclePlus  size={40} />
 						</ActionIcon>
-					
 					
 						</div>
 					

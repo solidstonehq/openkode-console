@@ -57,7 +57,7 @@ export function AppSideNav() {
 	let links;
 	const userRole = getUserRole();
 	
-	if(userRole === 'ROLE_AUTHOR') {
+	if(userRole === 'AUTHOR') {
 		links = data.map((link) => {
 			if(link.label === 'Post'  || link.label === 'Password'){
 				return <MainLink {...link} key={link.label} />

@@ -12,10 +12,8 @@ function CreateUser() {
     const [user, setUser] = useState({
         name: '',
         password: '',
-		emailId: '',
+		emailAddress: '',
 		role: '',
-		authorId: null,
-        profileImage: ''
     });
 
     const [records, setRecords] = useState({
@@ -37,13 +35,11 @@ function CreateUser() {
 				user = await getUser(id);
             }
             
-            const authors = await getAuthors(0, 100, true);
             const roles = await getRole();
             
             const recordData = {
 				...records,
-				roles,
-				authors
+				roles
 			} 
 
 			setRecords(recordData);
@@ -53,10 +49,8 @@ function CreateUser() {
 				...user,
                 name: user ? user.name : '', 
                 password: user ? user.password : '', 
-                emailId: user ? user.emailId : '', 
-                authorId: user ? user.authorId : '', 
-				role: user ? user.role : '',
-				profileImage: user ? user.profileImage : ''
+                emailAddress: user ? user.emailAddress : '', 
+                role: user ? user.role : '',
 			};
 			
 			setUserId(user ? user.id : '');
@@ -97,7 +91,7 @@ function CreateUser() {
             namerequired: !user.name.trim(),
             passwordrequired: !user.id && !user.password.trim(),
 			roleRequired: !user.role.trim(), 
-			emailIdRequired: !user.emailId.trim()
+			emailAddressRequired: !user.emailAddress.trim()
 	    };
 		
         setIsFormValid(!Object.values(newErrors).filter((e) => !!e).length)
@@ -138,14 +132,8 @@ function CreateUser() {
 
                         <TextInput className={"mb-20"} label="Password" placeholder="Password" value={user.password} onChange={(event) => updateValue('password', event.currentTarget.value)} />
 
-						<TextInput className={"mb-20"} label="Email" placeholder="Email" value={user.emailId} onChange={(event) => updateValue('emailId', event.currentTarget.value)} />
+						<TextInput className={"mb-20"} label="Email" placeholder="Email" value={user.emailAddress} onChange={(event) => updateValue('emailAddress', event.currentTarget.value)} />
 				
-						<ImageLoader 
-						        type={"profile"}
-								imageUrl={user.profileImage} 
-								updateCoverImage = {(url) => {updateValue('profileImage', url)}} 
-						/>
-
 						<Select
                             label="Role"
                             className={"mb-20"}
@@ -157,19 +145,7 @@ function CreateUser() {
                             data={records.roles}
                         />
 
-                        <Select
-                            label="Author"
-                            className={"mb-20"}
-                            placeholder="Author"
-                            searchable
-                            disabled={user.role !== 'ROLE_AUTHOR'}
-                            nothingFound="No options"
-                            value={user.authorId}
-                            onChange={(event) => updateValue('authorId', event)}
-                            data={records.authors}
-                        />
-					
-					</form>
+                    </form>
 					</Card>
 				
 			</Box>
