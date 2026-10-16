@@ -412,7 +412,7 @@ async function modifyUser(user, id) {
 
 async function getNews() {
     try{
-        const { data } = await get(`newsletters/all`);
+        const { data } = await get(`newsletters`);
         return data;
     } catch (e) {
         throw e;
@@ -449,7 +449,7 @@ async function modifyNews(news, id) {
 
 async function getSubscribers(filter = false) {
     try{
-        const { data: {items} } = await get(`subscribers/all`);
+        const { data: {items} } = await get(`subscriptions`);
         return items;
     } catch (e) {
         throw e;
@@ -458,7 +458,7 @@ async function getSubscribers(filter = false) {
 
 async function saveSubscriber(subscriber) {
     try{
-        const res = await post(`subscribers`, subscriber);
+        const res = await post(`subscriptions`, subscriber);
         return res;
     } catch (e) {
         throw e;
@@ -467,7 +467,7 @@ async function saveSubscriber(subscriber) {
 
 async function getSubscriber(id) {
     try{
-        const { data } = await get(`subscribers/${id}`);
+        const { data } = await get(`subscriptions/${id}`);
         return data;
     } catch (e) {
         throw e;
@@ -476,7 +476,7 @@ async function getSubscriber(id) {
 
 async function modifySubscriber(subscriber, id) {
     try{
-        const res = await put(`subscribers/${id}`, subscriber);
+        const res = await put(`subscriptions/${id}`, subscriber);
         return res;
     } catch (e) {
         throw e;
@@ -485,7 +485,7 @@ async function modifySubscriber(subscriber, id) {
 
 async function getContacts() {
     try{
-        const { data: {items} } = await get(`contacts/all`);
+        const { data: {items} } = await get(`contacts`);
         return items;
     } catch (e) {
         throw e;
@@ -576,7 +576,7 @@ async function deleteProject(id) {
 
 async function getTweets() {
     try{
-        const { data: {items} } = await get(`tweets/all`);
+        const { data: {items} } = await get(`tweets`);
         return items;
     } catch (e) {
         throw e;
@@ -620,7 +620,7 @@ async function deleteTweet(id) {
 
 async function getSettings() {
     try{
-        const { data: {items} } = await get(`block-settings/all`);
+        const { data: {items} } = await get(`block-settings`);
         return items;
     } catch (e) {
         throw e;
@@ -666,7 +666,7 @@ async function deleteSetting(id) {
 
 async function getScripts() {
     try{
-        const { data: {items} } = await get(`scripts/all`);
+        const { data: {items} } = await get(`scripts`);
         return items;
     } catch (e) {
         throw e;

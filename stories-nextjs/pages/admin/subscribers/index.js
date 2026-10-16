@@ -88,8 +88,8 @@ function Subscriber() {
 										</Text>
                                 		}
 										{subscribers && subscribers.map((subscriber) => (
-											<tr key={subscriber.emailId}>
-												<td>{subscriber.emailId}</td>
+											<tr key={subscriber.emailAddress}>
+												<td>{subscriber.emailAddress}</td>
 												<td>{subscriber.name}</td>
 												<td>
 												  <a href="javascript:void(0);" onClick = {() => createSubscriber(subscriber)}>

@@ -19,11 +19,11 @@ function CreateProject() {
 		latestVersion: '',
 		status: '',
 		content: '',
-		thumbnail: '',
+		imageUrl: '',
 		repoUrl: '',
 		homepage: '',
 		primaryLanguage: '',
-        urls: [],
+        resourceLinks: [],
         tags: [],
         license: [],
         techStack: [],
@@ -41,7 +41,7 @@ function CreateProject() {
 	const [isFormValid, setIsFormValid] = useState(false);
 	const router = useRouter();
 	const tag = useRef(null);
-	const urls = useRef(null);
+	const resourceLinks = useRef(null);
 	const license = useRef(null);
 	const techStack = useRef(null);
 	const socialLinks = useRef(null);
@@ -73,9 +73,9 @@ function CreateProject() {
 				status: project ? project.status : '',
 				latestVersion: project ? project.latestVersion : '',
                 baseScore: project ? project.baseScore : '',
-                thumbnail: project ? project.thumbnail : '',
+                imageUrl: project ? project.imageUrl : '',
                 tags: project && project.tags ? project.tags : [],
-                urls: project && project.urls ? project.urls : [],
+                resourceLinks: project && project.resourceLinks ? project.resourceLinks : [],
                 techStack: project && project.techStack ? project.techStack : [],
                 license: project && project.license ? project.license : [],
                 socialLinks: project && project.socialLinks ? project.socialLinks : [],
@@ -228,8 +228,8 @@ function CreateProject() {
 				
 				<ImageLoader 
 				    type={"projects"}
-					thumbnail={project.thumbnail} 
-					updateCoverImage = {(url) => { updateValue('thumbnail', url) }} 
+					imageUrl={project.imageUrl} 
+					updateCoverImage = {(url) => { updateValue('imageUrl', url) }} 
 				/>
 
 					<div className={"mb-20"}>
@@ -280,12 +280,12 @@ function CreateProject() {
 					</div>
 
 					<div className={"mb-20"}>
-						<span className="tag-label">Url</span>
+						<span className="tag-label">Resource Links</span>
 						<TagsInput
 							className="tag-input"
-							value={project.urls}
-							onChange={(urls) => {
-								updateValue('urls', urls)
+							value={project.resourceLinks}
+							onChange={(resourceLinks) => {
+								updateValue('resourceLinks', resourceLinks)
 							}}
 							name="Url"
 						/>

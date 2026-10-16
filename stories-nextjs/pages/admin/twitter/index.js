@@ -89,7 +89,7 @@ function Twitter() {
 								{tweats && tweats.map((tweat) => (
 									<tr key={tweat.id}>
 									<td>{tweat.content}</td>
-									<td>{tweat.publishOn}</td>
+									<td>{tweat.publishedAt}</td>
 									<td>
 									<a href="javascript:void(0);" onClick = {() => createTweat(tweat)}>
 											<Image src="/assets/imgs/icons/edit.png" width={32} height={32}/>

@@ -1,18 +1,18 @@
-import { Box, Button, Card, Grid, TextInput } from '@mantine/core';
+import { Box, Button, Card, Grid, Switch, TextInput } from '@mantine/core';
 import { useState, useEffect } from 'react';
 import Layer from "../../../components/common/layer";
 import Notify from "../../../components/notification/notify";
 import { ChevronLeft } from 'tabler-icons-react';
 import { getSubscriber, modifySubscriber, saveSubscriber } from "../../../services/admin";
 import { useRouter } from 'next/router';
-import { TagsInput } from "react-tag-input-component";
 
 function createSubscriber() {
     
     const [subscriber, setSubscriber] = useState({
 		name: '', 
-		emailId: '',
-		tags: []
+		emailAddress: '',
+		subscribed: true,
+		unsubscribedAt: null
     });
 	const [subscriberId, setSubscriberId] = useState('');
 	const [isFormValid, setIsFormValid] = useState(false);
@@ -33,8 +33,9 @@ function createSubscriber() {
 			const payload = {
 				...subscriber,
 				name: subscriber ? subscriber.name : '', 
-				emailId: subscriber ? subscriber.emailId : '', 
-				tags: subscriber && subscriber.tags ? subscriber.tags : []
+				emailAddress: subscriber ? subscriber.emailAddress : '', 
+				subscribed: subscriber ? !!subscriber.subscribed : true,
+				unsubscribedAt: subscriber && subscriber.unsubscribedAt ? subscriber.unsubscribedAt : null
 			};
 			
 			setSubscriberId(subscriber ? subscriber.id : '');
@@ -51,6 +52,10 @@ function createSubscriber() {
 			...subscriber,
 			[field]: value
 		};
+
+		if (field === 'subscribed') {
+			newSubscriber.unsubscribedAt = value ? null : new Date().toISOString();
+		}
 	
 		setSubscriber(newSubscriber);
 		validate(newSubscriber);
@@ -72,7 +77,7 @@ function createSubscriber() {
 
 	const validate = (subscriber) => {
 		const newErrors = {
-			emailRequired: !subscriber.emailId.trim()
+			emailRequired: !subscriber.emailAddress.trim()
         };
 		
         setIsFormValid(!Object.values(newErrors).filter((e) => !!e).length)
@@ -110,17 +115,17 @@ function createSubscriber() {
 
 						<TextInput className={"mb-20"} label="Name" placeholder="Name" value={subscriber.name} onChange={(event) => updateValue('name', event.currentTarget.value)} />
 
-						<TextInput className={"mb-20"} label="Email" placeholder="Email" value={subscriber.emailId} onChange={(event) => updateValue('emailId', event.currentTarget.value)} />
-						
-						<span className="tag-label">Tags</span>
-						<TagsInput
-							className="tag-input"
-							value={subscriber.tags}
-							onChange={(tag) => {
-								updateValue('tags', tag)
-							}}
-							name="Tags"
-						/>	
+						<TextInput className={"mb-20"} label="Email" placeholder="Email" value={subscriber.emailAddress} onChange={(event) => updateValue('emailAddress', event.currentTarget.value)} />
+
+						<Switch className={"mb-20"} label="Subscribed" checked={subscriber.subscribed} onChange={(event) => updateValue('subscribed', event.currentTarget.checked)} />
+
+						<TextInput
+							className={"mb-20"}
+							label="Unsubscribed At"
+							placeholder="-"
+							disabled
+							value={subscriber.unsubscribedAt ? new Date(subscriber.unsubscribedAt).toLocaleString() : ''}
+						/>
 					</form>
 					</Card>
 				
