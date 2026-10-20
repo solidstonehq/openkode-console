@@ -2,14 +2,14 @@ import { Button, Grid, Card } from '@mantine/core';
 import { useState, useEffect, useRef } from 'react';
 import { Box, Select, TextInput, Textarea } from '@mantine/core';
 import { ChevronLeft } from 'tabler-icons-react';
-import { deleteArticle, getArticle, getAuthorOptions, getCategories, getStatus, modifyArticle, saveArticle } from "../../../services/admin";
+import { getTemplates, deleteArticle, getArticle, getAuthorOptions, getCategories, getStatus, modifyArticle, saveArticle } from "../../../services/admin";
 import { useRouter } from 'next/router';
 import Layer from "../../../components/common/layer";
 import DeleteButton from "../../../components/common/DeleteButton";
 import ImageLoader from "../../../components/common/imageLoader";
 import CreateStory from "./create-story";
 import Notify from "../../../components/notification/notify";
-import { getAuthorId, getUserRole } from '../../../services/dataService';
+import { getUserRole } from '../../../services/dataService';
 import { TagsInput } from "react-tag-input-component";
 
 
@@ -24,10 +24,14 @@ function Story() {
 		status: '',
 		content: '',
 		imageUrl: '',
+		notes: '',
+		template: '',
+		publishOn:'',
 		tags: []
 	});
 
 	const [records, setRecords] = useState({
+		templates: [],
 		authors: [],
 		categories: [],
 		status: [],
@@ -52,6 +56,7 @@ function Story() {
 					article = await getArticle(id);
 				}
 
+				const templates = getTemplates();
 				const authors = await getAuthorOptions();
 				const categories = await getCategories();
 				const status = await getStatus();
@@ -66,6 +71,9 @@ function Story() {
 					authorId: article ? String(article.authorId) : '',
 					category: article ? article.category : '',
 					imageUrl: article ? article.imageUrl : '',
+					template: article ? article.template : '',
+					notes: article ? article.notes : '',
+					publishOn: article ? article.publishOn : '',
 					tags: article && article.tags ? article.tags : []
 				};
 
@@ -73,7 +81,8 @@ function Story() {
 					...records,
 					status,
 					authors,
-					categories
+					categories,
+					templates
 				}
 
 				setRecords(recordData);
@@ -254,6 +263,18 @@ function Story() {
 				/>
 
 				<Select
+					label="Template"
+					className={"mb-20"}
+					placeholder="Template"
+					disabled={userRole === 'AUTHOR'}
+					searchable
+					nothingFound="No options"
+					value={story.template}
+					onChange={(event) => updateValue('template', event)}
+					data={records.templates}
+				/>
+
+				<Select
 					label="Status"
 					className={"mb-20"}
 					placeholder="Status"
@@ -264,23 +285,30 @@ function Story() {
 					onChange={(event) => updateValue('status', event)}
 					data={records.status}
 				/>
-				
+
 				<ImageLoader 
 				    type={"posts"}
 					imageUrl={story.imageUrl} 
 					updateCoverImage = {(url) => { updateValue('imageUrl', url) }} 
 				/>
 
-					<span className="tag-label">Tags</span>
-					<TagsInput
-						className="tag-input"
-						value={story.tags}
-						onChange={(tag) => {
-							updateValue('tags', tag)
-						}}
-						name="Tags"
-					/>
+				<span className="tag-label">Tags</span>
+				<TagsInput
+					className="tag-input"
+					value={story.tags}
+					onChange={(tag) => {
+						updateValue('tags', tag)
+					}}
+					name="Tags"
+				/>
 
+				<Textarea className={"mb-20"} 
+						  label="Notes" 
+						  placeholder="Notes" 
+						  value={story.notes} 
+						  minRows={2} maxRows={4} 
+						  onChange={(event) => updateValue('notes', event.currentTarget.value)}/>
+			
 				</form>
 				</Card>
 				

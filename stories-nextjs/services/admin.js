@@ -1,76 +1,24 @@
 import { destroy, get, post, put } from './dataService';
 import { encrypt } from './crypto';
 
-export {
-    getArticle,
-    getArticles,
-    saveArticle,
-    modifyArticle,
-    deleteArticle,
-    getAuthors,
-    getAuthor,
-    getAuthorOptions,
-    getStatus,
-    getCategories,
-    getCategoryMap,
-    getPages,
-    getPage,
-    modifyPage,
-    savePage,
-    uploadImage,
-    saveAuthor,
-    modifyAuthor,
-    getUsers,
-    getUserOptions,
-    getUser,
-    getRole,
-    saveUser,
-    modifyUser,
-    getNews,
-    getNewsLetter,
-    modifyNews,
-    saveNews,
-    getSubscribers,
-    getSubscriber,
-    modifySubscriber,
-    saveSubscriber,
-    getContacts,
-    getContact,
-    modifyContact,
-    saveContact,
-    getProjects,
-    getProject,
-    modifyProject,
-    saveProject,
-    deleteProject,
-    getTweets,
-    getTweet,
-    modifyTweet,
-    saveTweet,
-    deleteTweet,
-    getSettings,
-    getSetting,
-    modifySetting,
-    saveSetting,
-    deleteSetting,
-    getScripts,
-    getScript,
-    modifyScript,
-    saveScript,
-    deleteScript,
-    getRepoUrls,
-    getRepoUrl,
-    saveRepoUrl,
-    saveRepoUrlsBulk,
-    modifyRepoUrl,
-    deleteRepoUrl,
-    changePassword,
-    authenticate,
-    getAllLicenses,
-    getAllLicenseNames,
-    login,
-    logout
-};
+// API routes
+const ARTICLES = 'articles';
+const AUTHORS = 'authors';
+const PAGES = 'pages';
+const USERS = 'users';
+const NEWSLETTERS = 'newsletters';
+const SUBSCRIPTIONS = 'subscriptions';
+const CONTACTS = 'contacts';
+const PROJECTS = 'projects';
+const TWEETS = 'tweets';
+const BLOCK_SETTINGS = 'block-settings';
+const SCRIPTS = 'scripts';
+const REPO_URLS = 'repo-urls';
+const LICENSES = 'licenses';
+const FILE_STORE_IMAGES = 'file-store/images';
+const IMAGES = 'images';
+const CONTENT = 'content';
+const EVENTS = 'events';
 
 const TOKEN_KEY = 'auth-token';
 const USER_ROLE_KEY = 'user-role';
@@ -83,727 +31,246 @@ const licenses = [];
 
 let categories, authors
 
-async function getArticle(id) {
-    try{
-        const { data } = await get(`articles/${id}`);
-        return data;
-    } catch (e) {
-        throw e;
+// Static lookups
+export const getStatus = async () => ['draft', 'review', 'approved', 'scheduled-approval', 'published', 'delete', 'deleted']
+
+export const getRole = async () => ['ADMIN', 'EDITOR', 'USER', 'AUTHOR', 'STAFF']
+
+export const getTemplates = () => [
+    {
+        value: 'general',
+        label: 'General'
     }
-}
+]
 
-async function getArticles(from, limit, filter = {}) {
-    try{
-
-        let queryString = `from=${from}&limit=${limit}`
-
-        if (filter.title)  queryString += `&title=${filter.title}`
-        if (filter.author) queryString += `&author=${filter.author}`
-        if (filter.category) queryString += `&category=${filter.category}`
-        if (filter.status) queryString += `&status=${filter.status}`
-
-        const res = await get(`articles?${queryString}`);
-        return res.data;
-    } 
-    catch (e) {
-        throw e;
-    }
-}
-
-async function saveArticle(article) {
-    try{
-        const res = await post(`articles`, article);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function modifyArticle(article, id) {
-    try{
-        const res = await put(`articles/${id}`, article);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function deleteArticle(id) {
-    try{
-        await destroy(`articles/${id}`);
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getAuthors(from, limit, filter = false) {
-    try{
-        const { data } = await get(`authors?from=${from}&limit=${limit}`);            
-        return data;
-    } catch (e) {
-        throw e;
-    }
-}
-
-function clearAuthorCache() {
-    authors = [];
-}
-
-async function getAuthorOptions() {
-
-    if (authors && authors.length > 0) return authors;
-
-    try{
-        const { data } = await get(`authors?from=0&limit=100`);
-            
-        authors = data.map(author =>{ return { value: author.id, label: author.name} });
-        
-    } catch (e) {
-        throw e;
-    }
-
-    return authors;
-}
-
-async function getAuthor(id) {
-    try{
-        const { data } = await get(`authors/${id}`);
-        return data;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function modifyAuthor(author, id) {
-    
-    try{
-        const res = await put(`authors/${id}`, author);
-        clearAuthorCache();
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function saveAuthor(author) {
-    try{
-        const res = await post(`authors`, author);
-        clearAuthorCache();
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getStatus() {
-    return ['draft', 'review', 'approved', 'silent-approval', 'published', 'delete', 'deleted']
-}
-
-async function getRole() {
-    return ['ADMIN', 'EDITOR', 'USER', 'AUTHOR', 'STAFF']
-}
-
-async function getCategories() {
-
+export const getCategories = async () => {
     if (categories) return categories;
 
-    try{
-
-        categories = [
-            {
-                value: 'article',
-                label: 'Article'
-            },
-            {
-                value: 'tech-stack',
-                label: 'Tech Stack'
-            },
-            {
-                value: 'news',
-                label: 'News'
-            }
-        ]
-
-        //const { data: {items} } = await get(`categories/all`);
-            
-        //categories = items.map(category =>{ return {  value: category.id, label: category.name} });        
-    } catch (e) {
-        throw e;
-    }
+    categories = [
+        {
+            value: 'article',
+            label: 'Article'
+        },
+        {
+            value: 'tech-stack',
+            label: 'Tech Stack'
+        },
+        {
+            value: 'news',
+            label: 'News'
+        }
+    ]
 
     return categories;
 }
 
-async function getCategoryMap() {
-
-    console.log(categoryMap);
-
+export const getCategoryMap = async () => {
     if (categoryMap.size > 0) return categoryMap;
 
-    try{
-        //const { data: {items} } = await get(`categories/all`);
-
-        const items = getCategories();
-        categoryMap.set('article', 'Article')
-        /*
-        items.forEach(category => {
-            categoryMap.set(category.value, category.label)
-        })
-        */    
-        
-    } catch (e) {
-        throw e;
-    }
+    categoryMap.set('article', 'Article')
 
     return categoryMap;
 }
 
-async function authenticate(credentials) {
+// Auth
+export const authenticate = (credentials) => post(`${USERS}/authenticate`, credentials);
 
-    return await post(`users/authenticate`, credentials);
+export const changePassword = (passwords) => post(`${USERS}/change-password`, passwords);
 
-}
+export const login = async (emailId, password) => {
+    const encryptedData = encrypt(password);
 
-async function login(emailId, password) {
-    
-    try {
+    const credentials = {
+        emailId,
+        password : encryptedData.text,
+        iv: encryptedData.ivString
+    }
 
-        let encryptedData = encrypt(password);
-       
-        let credentials = {
-            emailId,
-            password : encryptedData.text,
-            iv: encryptedData.ivString
+    const response = await fetch('/api/auth', {
+        method: 'POST',
+        body: JSON.stringify(credentials),
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
         }
+    });
 
-        const response = await fetch('/api/auth', {
-                method: 'POST',
-                body: JSON.stringify(credentials),
-                headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-            }
-        });
+    const data = await response.json();
 
-        const data = await response.json();
-        
-        if (!response.ok) {
-            throw new Error(data.message);
-        }
+    if (!response.ok) {
+        throw new Error(data.message);
+    }
 
-        const { username, token, role } = data;
-        
-        if(token){
-            sessionStorage.setItem(TOKEN_KEY, token);
-            sessionStorage.setItem(USER_ROLE_KEY, role);
-        }
-    } 
-    catch (e) {
-        throw e;
+    const { username, token, role } = data;
+
+    if (token) {
+        sessionStorage.setItem(TOKEN_KEY, token);
+        sessionStorage.setItem(USER_ROLE_KEY, role);
     }
 }
 
-async function logout() {
+export const logout = async () => {
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(USER_ROLE_KEY);
     sessionStorage.removeItem(AUTHOR_ID_KEY);
     window.location = '/login-page';
 }
 
+// Images
+export const uploadImage = async (files, type = 'posts') => {
+    const bodyFormData = new FormData();
+    bodyFormData.append('file', files);
 
-async function uploadImage(files, type = 'posts') {
-    try{
-        const  bodyFormData = new FormData();
-        bodyFormData.append('file', files); 
-
-        const { data } = await post(`file-store/images/${type}`, bodyFormData);
-        return data;
-    } catch (e) {
-        throw e;
-    }
+    const { data } = await post(`${FILE_STORE_IMAGES}/${type}`, bodyFormData);
+    return data;
 }
 
+// Articles
+export const getArticle = async (id) => (await get(`${ARTICLES}/${id}`)).data;
+export const saveArticle = (article) => post(ARTICLES, article);
+export const modifyArticle = (article, id) => put(`${ARTICLES}/${id}`, article);
+export const deleteArticle = (id) => destroy(`${ARTICLES}/${id}`);
 
-async function savePage(page) {
-    try{
-        const res = await post(`pages`, page);
-        return res;
-    } catch (e) {
-        throw e;
-    }
+export const getArticles = async (from, limit, filter = {}) => {
+    let queryString = `from=${from}&limit=${limit}`
+
+    if (filter.title)  queryString += `&title=${filter.title}`
+    if (filter.author) queryString += `&author=${filter.author}`
+    if (filter.category) queryString += `&category=${filter.category}`
+    if (filter.status) queryString += `&status=${filter.status}`
+
+    return (await get(`${ARTICLES}?${queryString}`)).data;
 }
 
-async function getPages() {
-    try{
-        const { data } = await get(`pages`);
-        console.log(data);
-        return data;
-    } catch (e) {
-        throw e;
-    }
+// Authors
+const clearAuthorCache = () => {
+    authors = [];
 }
 
-async function getPage(id) {
-    try{
-        const { data } = await get(`pages/${id}`);
-        return data;
-    } catch (e) {
-        throw e;
-    }
+export const getAuthors = async (from, limit) => (await get(`${AUTHORS}?from=${from}&limit=${limit}`)).data;
+export const getAuthor = async (id) => (await get(`${AUTHORS}/${id}`)).data;
+
+export const modifyAuthor = async (author, id) => {
+    const res = await put(`${AUTHORS}/${id}`, author);
+    clearAuthorCache();
+    return res;
 }
 
-async function modifyPage(page, id) {
-    try{
-        const res = await put(`pages/${id}`, page);
-        return res;
-    } catch (e) {
-        throw e;
-    }
+export const saveAuthor = async (author) => {
+    const res = await post(AUTHORS, author);
+    clearAuthorCache();
+    return res;
 }
 
-async function getUsers(filter = false) {
-    try{
-        const { data } = await get(`users`);
-        return data;
-    } catch (e) {
-        throw e;
-    }
+export const getAuthorOptions = async () => {
+    if (authors && authors.length > 0) return authors;
+
+    const { data } = await get(`${AUTHORS}?from=0&limit=100`);
+    authors = data.map(author => ({ value: author.id, label: author.name }));
+
+    return authors;
 }
 
-async function getUserOptions(role) {
-    try{
-        const { data } = await get(`users?role=${role}`);
-        
-        const users = data.map(user =>{ return { value: user.id, label: user.name} });
-        
-        return users;
-    } catch (e) {
-        throw e;
-    }
+// Pages
+export const getPages = async () => (await get(PAGES)).data;
+export const getPage = async (id) => (await get(`${PAGES}/${id}`)).data;
+export const savePage = (page) => post(PAGES, page);
+export const modifyPage = (page, id) => put(`${PAGES}/${id}`, page);
+
+// Users
+export const getUsers = async () => (await get(USERS)).data;
+export const getUser = async (id) => (await get(`${USERS}/${id}`)).data;
+export const saveUser = (user) => post(USERS, user);
+export const modifyUser = (user, id) => put(`${USERS}/${id}`, user);
+
+export const getUserOptions = async (role) => {
+    const { data } = await get(`${USERS}?role=${role}`);
+    return data.map(user => ({ value: user.id, label: user.name }));
 }
 
-async function getUser(id) {
-    try{
-        const { data } = await get(`users/${id}`);
-        return data;
-    } catch (e) {
-        throw e;
-    }
+// Newsletters
+export const getNews = async () => (await get(NEWSLETTERS)).data;
+export const getNewsLetter = async (id) => (await get(`${NEWSLETTERS}/${id}`)).data;
+export const saveNews = (news) => post(NEWSLETTERS, news);
+export const modifyNews = (news, id) => put(`${NEWSLETTERS}/${id}`, news);
+
+// Subscriptions
+export const getSubscribers = async () => (await get(SUBSCRIPTIONS)).data.items;
+export const getSubscriber = async (id) => (await get(`${SUBSCRIPTIONS}/${id}`)).data;
+export const saveSubscriber = (subscriber) => post(SUBSCRIPTIONS, subscriber);
+export const modifySubscriber = (subscriber, id) => put(`${SUBSCRIPTIONS}/${id}`, subscriber);
+
+// Contacts
+export const getContacts = async () => (await get(CONTACTS)).data.items;
+export const getContact = async (id) => (await get(`${CONTACTS}/${id}`)).data;
+export const saveContact = (contact) => post(CONTACTS, contact);
+export const modifyContact = (contact, id) => put(`${CONTACTS}/${id}`, contact);
+
+// Projects
+export const getProject = async (id) => (await get(`${PROJECTS}/${id}`)).data;
+export const saveProject = (project) => post(PROJECTS, project);
+export const modifyProject = (project, id) => put(`${PROJECTS}/${id}`, project);
+export const deleteProject = (id) => destroy(`${PROJECTS}/${id}`);
+
+export const getProjects = async (from, limit, filter = {}) => {
+    let queryString = `from=${from}&limit=${limit}`
+
+    if (filter.title) queryString += `&title=${filter.title}`
+    if (filter.slug)  queryString += `&slug=${filter.slug}`
+    if (filter.url)   queryString += `&url=${filter.url}`
+    if (filter.tags)   queryString += `&tags=${filter.tags}`
+    if (filter.status) queryString += `&status=${filter.status}`
+
+    return (await get(`${PROJECTS}?${queryString}`)).data;
 }
 
-async function saveUser(user) {
-    try{
-        const res = await post(`users`, user);
-        return res;
-    } catch (e) {
-        throw e;
-    }
+// Tweets
+export const getTweets = async () => (await get(TWEETS)).data.items;
+export const getTweet = async (id) => (await get(`${TWEETS}/${id}`)).data;
+export const saveTweet = (tweet) => post(TWEETS, tweet);
+export const modifyTweet = (tweet, id) => put(`${TWEETS}/${id}`, tweet);
+export const deleteTweet = (id) => destroy(`${TWEETS}/${id}`);
+
+// Block settings
+export const getSettings = async () => (await get(BLOCK_SETTINGS)).data.items;
+export const getSetting = async (id) => (await get(`${BLOCK_SETTINGS}/${id}`)).data;
+export const saveSetting = (setting) => post(BLOCK_SETTINGS, setting);
+export const modifySetting = (setting, id) => put(`${BLOCK_SETTINGS}/${id}`, setting);
+export const deleteSetting = (id) => destroy(`${BLOCK_SETTINGS}/${id}`);
+
+// Scripts
+export const getScripts = async () => (await get(SCRIPTS)).data.items;
+export const getScript = async (id) => (await get(`${SCRIPTS}/${id}`)).data;
+export const saveScript = (script) => post(SCRIPTS, script);
+export const modifyScript = (script, id) => put(`${SCRIPTS}/${id}`, script);
+export const deleteScript = (id) => destroy(`${SCRIPTS}/${id}`);
+
+// Repo URLs
+export const getRepoUrl = async (id) => (await get(`${REPO_URLS}/${id}`)).data;
+export const saveRepoUrl = (repoUrl) => post(REPO_URLS, repoUrl);
+export const saveRepoUrlsBulk = (bulkRequest) => post(`${REPO_URLS}/bulk`, bulkRequest);
+export const modifyRepoUrl = (repoUrl, id) => put(`${REPO_URLS}/${id}`, repoUrl);
+export const deleteRepoUrl = (id) => destroy(`${REPO_URLS}/${id}`);
+
+export const getRepoUrls = async (filter = {}) => {
+    let queryString = '';
+    if (filter.status) queryString = `?status=${encodeURIComponent(filter.status)}`;
+    else if (filter.url) queryString = `?url=${encodeURIComponent(filter.url)}`;
+    else if (filter.tag)  queryString = `?tag=${encodeURIComponent(filter.tag)}`;
+
+    return (await get(`${REPO_URLS}${queryString}`)).data;
 }
 
-async function modifyUser(user, id) {
-    try{
-        const res = await put(`users/${id}`, user);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
+// Licenses
+export const getAllLicenses = () => get(`${LICENSES}?from=0&limit=1000&osiApproved=true`);
 
-
-async function getNews() {
-    try{
-        const { data } = await get(`newsletters`);
-        return data;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function saveNews(news) {
-    try{
-        const res = await post(`newsletters`, news);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getNewsLetter(id) {
-    try{
-        const { data } = await get(`newsletters/${id}`);
-        return data;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function modifyNews(news, id) {
-    try{
-        const res = await put(`newsletters/${id}`, news);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-
-async function getSubscribers(filter = false) {
-    try{
-        const { data: {items} } = await get(`subscriptions`);
-        return items;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function saveSubscriber(subscriber) {
-    try{
-        const res = await post(`subscriptions`, subscriber);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getSubscriber(id) {
-    try{
-        const { data } = await get(`subscriptions/${id}`);
-        return data;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function modifySubscriber(subscriber, id) {
-    try{
-        const res = await put(`subscriptions/${id}`, subscriber);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getContacts() {
-    try{
-        const { data: {items} } = await get(`contacts`);
-        return items;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function saveContact(contact) {
-    try{
-        const res = await post(`contacts`, contact);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getContact(id) {
-    try{
-        const { data } = await get(`contacts/${id}`);
-        return data;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function modifyContact(contact, id) {
-    try{
-        const res = await put(`contacts/${id}`, contact);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-
-async function getProjects(from, limit, filter = {}) {
-    try {
-
-        let queryString = `from=${from}&limit=${limit}`
-
-        if (filter.title) queryString += `&title=${filter.title}`
-        if (filter.slug)  queryString += `&slug=${filter.slug}`
-        if (filter.url)   queryString += `&url=${filter.url}`
-        if (filter.tags)   queryString += `&tags=${filter.tags}`
-        if (filter.status) queryString += `&status=${filter.status}`
-
-        const res = await get(`projects?${queryString}`);
-        return res.data;
-
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function saveProject(project) {
-    try{
-        const res = await post(`projects`, project);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getProject(id) {
-    try{
-        const { data } = await get(`projects/${id}`);
-        return data;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function modifyProject(project, id) {
-    try{
-        const res = await put(`projects/${id}`, project);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function deleteProject(id) {
-    try{
-        await destroy(`projects/${id}`);
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getTweets() {
-    try{
-        const { data: {items} } = await get(`tweets`);
-        return items;
-    } catch (e) {
-        throw e;
-    }   
-}
-
-async function saveTweet(project) {
-    try{
-        const res = await post(`tweets`, project);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getTweet(id) {
-    try{
-        const { data } = await get(`tweets/${id}`);
-        return data;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function modifyTweet(project, id) {
-    try{
-        const res = await put(`tweets/${id}`, project);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function deleteTweet(id) {
-    try{
-        await destroy(`tweets/${id}`);
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getSettings() {
-    try{
-        const { data: {items} } = await get(`block-settings`);
-        return items;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function saveSetting(setting) {
-    try{
-        const res = await post(`block-settings`, setting);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getSetting(id) {
-    try{
-        const { data } = await get(`block-settings/${id}`);
-        return data;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function modifySetting(setting, id) {
-    try{
-        const res = await put(`block-settings/${id}`, setting);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function deleteSetting(id) {
-    try{
-        await destroy(`block-settings/${id}`);
-    } catch (e) {
-        throw e;
-    }
-}
-
-
-
-async function getScripts() {
-    try{
-        const { data: {items} } = await get(`scripts`);
-        return items;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function saveScript(script) {
-    try{
-        const res = await post(`scripts`, script);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getScript(id) {
-    try{
-        const { data } = await get(`scripts/${id}`);
-        return data;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function modifyScript(script, id) {
-    try{
-        const res = await put(`scripts/${id}`, script);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function deleteScript(id) {
-    try{
-        await destroy(`scripts/${id}`);
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function changePassword(passwords) {
-    try{
-        const res = await post(`users/change-password`, passwords);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getRepoUrls(filter = {}) {
-    try{
-        let queryString = '';
-        if (filter.status) queryString = `?status=${encodeURIComponent(filter.status)}`;
-        else if (filter.url) queryString = `?url=${encodeURIComponent(filter.url)}`;
-        else if (filter.tag)  queryString = `?tag=${encodeURIComponent(filter.tag)}`;
-        const { data } = await get(`repo-urls${queryString}`);
-        return data;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getRepoUrl(id) {
-    try{
-        const { data } = await get(`repo-urls/${id}`);
-        return data;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function saveRepoUrl(repoUrl) {
-    try{
-        const res = await post(`repo-urls`, repoUrl);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function saveRepoUrlsBulk(bulkRequest) {
-    try{
-        const res = await post(`repo-urls/bulk`, bulkRequest);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function modifyRepoUrl(repoUrl, id) {
-    try{
-        const res = await put(`repo-urls/${id}`, repoUrl);
-        return res;
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function deleteRepoUrl(id) {
-    try{
-        await destroy(`repo-urls/${id}`);
-    } catch (e) {
-        throw e;
-    }
-}
-
-async function getAllLicenses() {
-    try{
-        const from = 0;
-        const limit = 1000;
-
-        const data  = await get(`licenses?from=${from}&limit=${limit}&osiApproved=true`);
-
-        return data;
-    } catch (e) {
-        throw e;
-    }
-}
-
-
-async function getAllLicenseNames() {
-
-    //console.log(licenseMap);
-
+export const getAllLicenseNames = async () => {
     if (licenses.length > 0) return licenses;
 
-    try{
-        const { data } = await getAllLicenses();
-        
-        data.forEach(item => {
-            licenses.push(item.shortName);
-        })
-        
-    } catch (e) {
-        throw e;
-    }
+    const { data } = await getAllLicenses();
+    data.forEach(item => {
+        licenses.push(item.shortName);
+    })
 
     return licenses;
 }

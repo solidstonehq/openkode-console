@@ -15,7 +15,7 @@ import "../public/assets/css/components/admin.css";
 import "../public/assets/css/components/client.css";
 import "../public/assets/css/components/pagination.css";
 import "../public/assets/css/responsive.css";
-import 'metismenujs/dist/metismenujs.css';
+import 'metismenujs/style';
 import "../public/assets/css/custom.css"
 
 function MyApp({ Component, pageProps }) {
