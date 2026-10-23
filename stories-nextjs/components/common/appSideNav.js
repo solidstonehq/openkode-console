@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from "next/link";
-import { AddressBook, BrandTwitter, Folders, FileText , FilePencil, Key, Link as LinkIcon, Phone, User, Users, News, Notes, Settings } from 'tabler-icons-react';
+import { AddressBook, BrandTwitter, CalendarEvent, Folders, FileText , FilePencil, Key, Link as LinkIcon, Phone, User, Users, News, Notes, Settings } from 'tabler-icons-react';
 import { ThemeIcon, UnstyledButton, Group, Text } from '@mantine/core';
 import { getUserRole } from '../../services/dataService';
 
@@ -46,6 +46,7 @@ const data = [
 	{ icon: <Users size={16} />,  label: 'Subscribers', path: 'subscribers' },
 	{ icon: <Phone size={16} />,  label: 'Contact', path: 'contact' },
 	{ icon: <Folders size={16} />,  label: 'Project', path: 'project' },
+	{ icon: <CalendarEvent size={16} />,  label: 'Events', path: 'events' },
 	{ icon: <BrandTwitter size={16} />,  label: 'Twiiter', path: 'twitter' },
 	{ icon: <Settings size={16} />,  label: 'Settings', path: 'settings' },
 	{ icon: <FileText size={16} />,  label: 'Script', path: 'script' },

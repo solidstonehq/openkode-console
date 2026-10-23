@@ -173,6 +173,10 @@ function Project() {
 											<p className="text-muted font-small article-description">
 												{project.description}
 											</p>
+
+											<Button size="xs" variant="outline" onClick={() => router.push(`/admin/project/releases/${project.id}`)}>
+												Releases
+											</Button>
 										</div>
 									</div>
 								</li>

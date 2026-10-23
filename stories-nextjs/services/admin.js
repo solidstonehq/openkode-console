@@ -34,6 +34,12 @@ let categories, authors
 // Static lookups
 export const getStatus = async () => ['draft', 'review', 'approved', 'scheduled-approval', 'published', 'delete', 'deleted']
 
+export const getEventTypes = async () => ['CONFERENCE', 'MEETUP', 'WORKSHOP', 'HACKATHON', 'WEBINAR']
+
+export const getEventModes = async () => ['ONLINE', 'OFFLINE', 'BOTH']
+
+export const getPaymentModes = async () => ['FREE', 'PAID', 'HYBRID']
+
 export const getRole = async () => ['ADMIN', 'EDITOR', 'USER', 'AUTHOR', 'STAFF']
 
 export const getTemplates = () => [
@@ -201,10 +207,21 @@ export const saveSubscriber = (subscriber) => post(SUBSCRIPTIONS, subscriber);
 export const modifySubscriber = (subscriber, id) => put(`${SUBSCRIPTIONS}/${id}`, subscriber);
 
 // Contacts
-export const getContacts = async () => (await get(CONTACTS)).data.items;
 export const getContact = async (id) => (await get(`${CONTACTS}/${id}`)).data;
 export const saveContact = (contact) => post(CONTACTS, contact);
 export const modifyContact = (contact, id) => put(`${CONTACTS}/${id}`, contact);
+
+export const getContacts = async (from, limit, filter = {}) => {
+    let queryString = `from=${from}&limit=${limit}`
+
+    if (filter.name)    queryString += `&name=${encodeURIComponent(filter.name)}`
+    if (filter.email)   queryString += `&email=${encodeURIComponent(filter.email)}`
+    if (filter.company) queryString += `&company=${encodeURIComponent(filter.company)}`
+    if (filter.city)    queryString += `&city=${encodeURIComponent(filter.city)}`
+    if (filter.tags)    queryString += `&tags=${encodeURIComponent(filter.tags)}`
+
+    return (await get(`${CONTACTS}?${queryString}`)).data;
+}
 
 // Projects
 export const getProject = async (id) => (await get(`${PROJECTS}/${id}`)).data;
@@ -222,6 +239,14 @@ export const getProjects = async (from, limit, filter = {}) => {
     if (filter.status) queryString += `&status=${filter.status}`
 
     return (await get(`${PROJECTS}?${queryString}`)).data;
+}
+
+//project release
+export const saveProjectRelease = (projectId, projectRelease) => post(`${PROJECTS}/${projectId}/releases`, projectRelease);
+export const deleteProjectRelease = (projectId, id) => destroy(`${PROJECTS}/${projectId}/releases/${id}`);
+
+export const getProjectReleases = async (projectId) => {
+    return (await get(`${PROJECTS}/${projectId}/releases`)).data;
 }
 
 // Tweets
@@ -259,6 +284,26 @@ export const getRepoUrls = async (filter = {}) => {
     else if (filter.tag)  queryString = `?tag=${encodeURIComponent(filter.tag)}`;
 
     return (await get(`${REPO_URLS}${queryString}`)).data;
+}
+
+// Events
+export const getEvent = async (id) => (await get(`${EVENTS}/${id}`)).data;
+export const saveEvent = (event) => post(EVENTS, event);
+export const modifyEvent = (event, id) => put(`${EVENTS}/${id}`, event);
+export const deleteEvent = (id) => destroy(`${EVENTS}/${id}`);
+
+export const getEvents = async (from, limit, filter = {}) => {
+    let queryString = `from=${from}&limit=${limit}`
+
+    if (filter.eventType) queryString += `&eventType=${encodeURIComponent(filter.eventType)}`
+    if (filter.mode)      queryString += `&mode=${encodeURIComponent(filter.mode)}`
+    if (filter.paymentMode) queryString += `&paymentMode=${encodeURIComponent(filter.paymentMode)}`
+    if (filter.country)    queryString += `&country=${encodeURIComponent(filter.country)}`
+    if (filter.city) queryString += `&city=${encodeURIComponent(filter.city)}`
+    if (filter.status)  queryString += `&status=${encodeURIComponent(filter.status)}`
+    if (filter.tags)  queryString += `&tags=${encodeURIComponent(filter.tags)}`
+
+    return (await get(`${EVENTS}?${queryString}`)).data;
 }
 
 // Licenses

@@ -167,6 +167,16 @@ function CreateProject() {
 							Save
 					</Button>
 					{projectId && 
+						<Button
+							size="xs"
+							variant="outline"
+							className="mr-10"
+							onClick={() => router.push(`/admin/project/releases/${projectId}`)}
+						>
+							Releases
+						</Button>
+					}
+					{projectId && 
 						<DeleteButton onSuccess={() => remove()} onCancel={() => {}} header={'Article'} disabled={!isFormValid}/>
 					}
 

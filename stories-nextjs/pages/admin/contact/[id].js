@@ -1,4 +1,4 @@
-import {  Box, Button, Card, Grid, TextInput } from '@mantine/core';
+import {  Box, Button, Card, Grid, TextInput, Textarea } from '@mantine/core';
 import { useState, useEffect, useRef  } from 'react';
 import Layer from "../../../components/common/layer";
 import Notify from "../../../components/notification/notify";
@@ -11,9 +11,13 @@ function createContact() {
     
     const [contact, setContact] = useState({
 		name: '', 
-        emailId: '',
+        emailAddress: '',
         designation: '',
         company: '',
+        mobile: '',
+        city: '',
+        linkedinUrl: '',
+        githubUrl: '',
         notes: '',
 		tags: []
     });
@@ -36,10 +40,14 @@ function createContact() {
 			const payload = {
 				...contact,
 				name: contact ? contact.name : '', 
-                emailId: contact ? contact.emailId : '', 
-                designation: contact ? contact.designation : '', 
-                company: contact ? contact.company : '', 
-                notes: contact ? contact.notes : '', 
+                emailAddress: contact && contact.emailAddress ? contact.emailAddress : '', 
+                designation: contact && contact.designation ? contact.designation : '', 
+                company: contact && contact.company ? contact.company : '', 
+                mobile: contact && contact.mobile ? contact.mobile : '', 
+                city: contact && contact.city ? contact.city : '', 
+                linkedinUrl: contact && contact.linkedinUrl ? contact.linkedinUrl : '', 
+                githubUrl: contact && contact.githubUrl ? contact.githubUrl : '', 
+                notes: contact && contact.notes ? contact.notes : '', 
 				tags: contact && contact.tags ? contact.tags : []
 			};
 			
@@ -79,10 +87,7 @@ function createContact() {
 	const validate = (contact) => {
 		const newErrors = {
 			nameRequired: !contact.name.trim(), 
-            emailRequired: !contact.emailId.trim(),
-            designationRequired: !contact.designation.trim(), 
-            companyRequired: !contact.company.trim(), 
-            notesRequired: !contact.notes.trim(), 
+            emailRequired: !contact.emailAddress.trim(),
         };
 		
         setIsFormValid(!Object.values(newErrors).filter((e) => !!e).length)
@@ -119,14 +124,21 @@ function createContact() {
 
 						<TextInput className={"mb-20"} label="Name" placeholder="Name" value={contact.name} onChange={(event) => updateValue('name', event.currentTarget.value)} />
 
-						<TextInput className={"mb-20"} label="Email" placeholder="Email" value={contact.emailId} onChange={(event) => updateValue('emailId', event.currentTarget.value)} />
+						<TextInput className={"mb-20"} label="Email" placeholder="Email" value={contact.emailAddress} onChange={(event) => updateValue('emailAddress', event.currentTarget.value)} />
 
-                        <TextInput className={"mb-20"} label="Designation" placeholder="Designation" value={contact.designation} onChange={(event) => updateValue('designation', event.currentTarget.value)} />
-                       
-                        <TextInput className={"mb-20"} label="Company" placeholder="Company" value={contact.company} onChange={(event) => updateValue('company', event.currentTarget.value)} />
-                        
-                        <TextInput className={"mb-20"} label="Notes" placeholder="Notes" value={contact.notes} onChange={(event) => updateValue('notes', event.currentTarget.value)} />
-						
+						<TextInput className={"mb-20"} label="Designation" placeholder="Designation" value={contact.designation} onChange={(event) => updateValue('designation', event.currentTarget.value)} />
+
+						<TextInput className={"mb-20"} label="Company" placeholder="Company" value={contact.company} onChange={(event) => updateValue('company', event.currentTarget.value)} />
+
+						<TextInput className={"mb-20"} label="Mobile" placeholder="Mobile" value={contact.mobile} onChange={(event) => updateValue('mobile', event.currentTarget.value)} />
+
+						<TextInput className={"mb-20"} label="City" placeholder="City" value={contact.city} onChange={(event) => updateValue('city', event.currentTarget.value)} />
+
+						<TextInput className={"mb-20"} label="LinkedIn URL" placeholder="https://linkedin.com/in/..." value={contact.linkedinUrl} onChange={(event) => updateValue('linkedinUrl', event.currentTarget.value)} />
+
+						<TextInput className={"mb-20"} label="GitHub URL" placeholder="https://github.com/..." value={contact.githubUrl} onChange={(event) => updateValue('githubUrl', event.currentTarget.value)} />
+
+						<Textarea className={"mb-20"} label="Notes" placeholder="Notes" autosize minRows={3} value={contact.notes} onChange={(event) => updateValue('notes', event.currentTarget.value)} />
 
 						<span className="tag-label">Tags</span>
 						<TagsInput
