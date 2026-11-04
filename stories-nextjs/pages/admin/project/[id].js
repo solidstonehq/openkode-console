@@ -27,8 +27,6 @@ function CreateProject() {
         tags: [],
         license: [],
         techStack: [],
-        socialLinks: [],
-        dependencyFiles: [],
         baseScore: 0
 	});
 
@@ -40,13 +38,7 @@ function CreateProject() {
 	const [projectId, setPojectId] = useState('');
 	const [isFormValid, setIsFormValid] = useState(false);
 	const router = useRouter();
-	const tag = useRef(null);
-	const resourceLinks = useRef(null);
-	const license = useRef(null);
-	const techStack = useRef(null);
-	const socialLinks = useRef(null);
-	const dependencyFiles = useRef(null);
-
+	
 	useEffect(() => {
 		(async() => {
 			if (router.isReady) {
@@ -77,9 +69,7 @@ function CreateProject() {
                 tags: project && project.tags ? project.tags : [],
                 resourceLinks: project && project.resourceLinks ? project.resourceLinks : [],
                 techStack: project && project.techStack ? project.techStack : [],
-                license: project && project.license ? project.license : [],
-                socialLinks: project && project.socialLinks ? project.socialLinks : [],
-                dependencyFiles: project && project.dependencyFiles ? project.dependencyFiles : []
+                license: project && project.license ? project.license : []
 			};
 
 			const recordData = {
@@ -278,18 +268,6 @@ function CreateProject() {
 					</div>
 
 					<div className={"mb-20"}>
-						<span className="tag-label">Social Links</span>
-						<TagsInput
-							className="tag-input"
-							value={project.socialLinks}
-							onChange={(socialLinks) => {
-								updateValue('socialLinks', socialLinks)
-							}}
-							name="Social Links"
-						/>
-					</div>
-
-					<div className={"mb-20"}>
 						<span className="tag-label">Resource Links</span>
 						<TagsInput
 							className="tag-input"
@@ -298,18 +276,6 @@ function CreateProject() {
 								updateValue('resourceLinks', resourceLinks)
 							}}
 							name="Url"
-						/>
-					</div>
-
-					<div className={"mb-20"}>
-						<span className="tag-label">Dependency Files</span>
-						<TagsInput
-							className="tag-input"
-							value={project.dependencyFiles}
-							onChange={(dependencyFiles) => {
-								updateValue('dependencyFiles', dependencyFiles)
-							}}
-							name="Dependency Files"
 						/>
 					</div>
 

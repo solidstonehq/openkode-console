@@ -17,6 +17,7 @@ function Story() {
 	const [userRole, setUserRole] = useState();
 	const [story, setStory] = useState({
 		slug: '',
+		canonicalUrl: '',
 		title: '', 
 		description: '', 
 		authorId: '',
@@ -64,6 +65,7 @@ function Story() {
 				const payload = {
 					...story,
 					slug: article ? article.slug : '',
+					canonicalUrl: article && article.canonicalUrl ? article.canonicalUrl : '',
 					title: article ? article.title : '',
 					description: article ? article.description : '',
 					content: article ? article.content : '',
@@ -224,6 +226,12 @@ function Story() {
 						   value={story.slug} 
 						   minRows={2}
 						   onChange={(event) => updateValue('slug', event.currentTarget.value)} />
+
+				<TextInput className={"mb-20"} 
+						   label="Canonical URL" 
+						   placeholder="https://" 
+						   value={story.canonicalUrl} 
+						   onChange={(event) => updateValue('canonicalUrl', event.currentTarget.value)} />
 			
 				<Textarea className={"mb-20"} 
 						  label="Title" 

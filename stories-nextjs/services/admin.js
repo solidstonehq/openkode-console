@@ -306,6 +306,36 @@ export const getEvents = async (from, limit, filter = {}) => {
     return (await get(`${EVENTS}?${queryString}`)).data;
 }
 
+// Gallery
+export const getImage = async (id) => (await get(`${IMAGES}/${id}`)).data;
+export const saveImage = (imageStore) => post(IMAGES, imageStore);
+export const modifyImage = (tags, id) => put(`${IMAGES}/${id}`, tags);
+export const deleteImage = (id) => destroy(`${IMAGES}/${id}`);
+
+export const getImages = async (from, limit, filter = {}) => {
+    let queryString = `from=${from}&limit=${limit}`
+
+    if (filter.tags)  queryString += `&tags=${encodeURIComponent(filter.tags)}`
+
+    return (await get(`${IMAGES}?${queryString}`)).data;
+}
+
+//Content
+export const getContent = async (id) => (await get(`${CONTENT}/${id}`)).data;
+export const saveContent = (content) => post(CONTENT, content);
+export const modifyContent = (content, id) => put(`${CONTENT}/${id}`, content);
+export const deleteContent = (id) => destroy(`${CONTENT}/${id}`);
+
+export const getContents = async (from, limit, filter = {}) => {
+    let queryString = `from=${from}&limit=${limit}`
+
+    if (filter.slug)  queryString += `&slug=${encodeURIComponent(filter.slug)}`
+    if (filter.title)  queryString += `&title=${encodeURIComponent(filter.title)}`
+    if (filter.url)  queryString += `&url=${encodeURIComponent(filter.url)}`
+
+    return (await get(`${CONTENT}?${queryString}`)).data;
+}
+
 // Licenses
 export const getAllLicenses = () => get(`${LICENSES}?from=0&limit=1000&osiApproved=true`);
 
