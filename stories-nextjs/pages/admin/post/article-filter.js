@@ -67,7 +67,7 @@ const ArticleFilter = ({onFilter, onClearFilter}) => {
                     onChange={(event) => updateValue('title', event.currentTarget.value)}
                 />
 
-                <Select
+                <Select withinPortal
 					label="Author"
 					className={"mb-20"}
 					placeholder="Author"
@@ -78,7 +78,7 @@ const ArticleFilter = ({onFilter, onClearFilter}) => {
 					data={records.authors}
 				/>
 			
-				<Select
+				<Select withinPortal
 					label="Category"
 					className={"mb-20"}
 					placeholder="Category"
@@ -89,7 +89,7 @@ const ArticleFilter = ({onFilter, onClearFilter}) => {
 					data={records.categories}
 				/>
 
-				<Select
+				<Select withinPortal
 					label="Status"
 					className={"mb-20"}
 					placeholder="Status"

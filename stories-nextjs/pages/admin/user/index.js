@@ -1,19 +1,36 @@
 import { useEffect, useState } from "react";
 import Layer from "../../../components/common/layer";
 import { Button, Container,  Text, Table, Image } from '@mantine/core';
+import { ChevronLeft, ChevronRight } from 'tabler-icons-react';
 import { getUsers } from "../../../services/admin";
 import { useRouter } from 'next/router';
 
 function User() {
 	const router = useRouter();
 	const [users, setUsers] = useState([]);
+	const [skip, setSkip] = useState(0);
+	const limit = 10;
+	const [nextBatchAvail, setNextBatchAvail] = useState(false);
+
+	const load = async(from) => {
+		const data = await getUsers(from, limit);
+		setUsers(data.items || []);
+		setNextBatchAvail(!!data.nextBatchAvailable);
+	};
 
 	useEffect(() => {
-		(async() => {
-			const users = await getUsers();
-			setUsers(users);
-		})();
+		load(0);
 	}, []);
+
+	const increment = async() => {
+		setSkip(skip + limit);
+		await load(skip + limit);
+	};
+
+	const decrement = async() => {
+		setSkip(skip - limit);
+		await load(skip - limit);
+	};
 
 	const createUser = (user) => {
 		router.push({
@@ -29,6 +46,20 @@ function User() {
 					sx={(theme) => ({
 						backgroundColor: theme.colors.gray[0]
 				})}>
+
+					<div className="d-flex justify-content-between">
+						<div className = "d-flex align-items-center">
+							<Button disabled={skip === 0} variant="outline" onClick={decrement} leftIcon={<ChevronLeft size={14} />}>
+								Previous
+							</Button>
+						</div>
+						<div>
+							<Button disabled={!nextBatchAvail} variant="outline" onClick={increment} rightIcon={<ChevronRight size={14} />}>
+								Next
+							</Button>
+						</div>
+					</div>
+					<br></br>
 
 					<div className="d-flex justify-content-between">
 						<div className = "d-flex align-items-center">

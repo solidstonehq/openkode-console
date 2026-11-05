@@ -134,7 +134,7 @@ function CreateUser() {
 
 						<TextInput className={"mb-20"} label="Email" placeholder="Email" value={user.emailAddress} onChange={(event) => updateValue('emailAddress', event.currentTarget.value)} />
 				
-						<Select
+						<Select withinPortal
                             label="Role"
                             className={"mb-20"}
                             placeholder="Role"

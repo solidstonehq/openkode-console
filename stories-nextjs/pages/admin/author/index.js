@@ -16,8 +16,8 @@ function Author() {
 	useEffect(() => {
 		(async() => {
 			const authors = await getAuthors(skip, limit);
-			setAuthors(authors);
-			setNextBatchAvail(authors.nextBatchAvailable);
+			setAuthors(authors.items || []);
+			setNextBatchAvail(!!authors.nextBatchAvailable);
 		})();
 	}, []);
 
@@ -31,16 +31,16 @@ function Author() {
 		setSkip(skip + 10);
 		setLimit(limit);
 		const authors = await getAuthors(skip + 10, limit);
-		setAuthors(authors);
-		setNextBatchAvail(authors.nextBatchAvailable);
+		setAuthors(authors.items || []);
+		setNextBatchAvail(!!authors.nextBatchAvailable);
 	};
 
 	const decrement = async() => {
 		setSkip(skip - 10);
 		setLimit(limit );
 		const authors = await getAuthors(skip - 10, limit);
-		setAuthors(authors);
-		setNextBatchAvail(authors.nextBatchAvailable);
+		setAuthors(authors.items || []);
+		setNextBatchAvail(!!authors.nextBatchAvailable);
 	};
 
     return (
@@ -120,7 +120,7 @@ function Author() {
 										<div className="post-thumb post-thumb-96 d-flex mr-15 border-radius-5 img-hover-scale overflow-hidden">
 
 												<img
-													src={author.profileImage}
+													src={author.imageUrl}
 													alt=""
 												/>
 											

@@ -5,6 +5,7 @@ import { AppSideNav } from "./appSideNav";
 import {
     AppShell,
     Navbar,
+    ScrollArea,
     Header,
     MediaQuery,
     Burger,
@@ -36,7 +37,9 @@ const Layer = ({ children }) => {
 				fixed
 				navbar={
 					<Navbar p="md" hiddenBreakpoint="sm" hidden={!opened} width={{ sm: 100, lg: 180 }}>
-					<AppSideNav />
+					<Navbar.Section grow component={ScrollArea}>
+						<AppSideNav />
+					</Navbar.Section>
 					</Navbar>
 				}
 				header={

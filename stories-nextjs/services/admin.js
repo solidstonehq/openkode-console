@@ -172,7 +172,7 @@ export const getAuthorOptions = async () => {
     if (authors && authors.length > 0) return authors;
 
     const { data } = await get(`${AUTHORS}?from=0&limit=100`);
-    authors = data.map(author => ({ value: author.id, label: author.name }));
+    authors = data.items.map(author => ({ value: author.id, label: author.name }));
 
     return authors;
 }
@@ -184,14 +184,14 @@ export const savePage = (page) => post(PAGES, page);
 export const modifyPage = (page, id) => put(`${PAGES}/${id}`, page);
 
 // Users
-export const getUsers = async () => (await get(USERS)).data;
+export const getUsers = async (from, limit) => (await get(`${USERS}?from=${from}&limit=${limit}`)).data;
 export const getUser = async (id) => (await get(`${USERS}/${id}`)).data;
 export const saveUser = (user) => post(USERS, user);
 export const modifyUser = (user, id) => put(`${USERS}/${id}`, user);
 
 export const getUserOptions = async (role) => {
-    const { data } = await get(`${USERS}?role=${role}`);
-    return data.map(user => ({ value: user.id, label: user.name }));
+    const { data } = await get(`${USERS}?role=${role}&from=0&limit=100`);
+    return data.items.map(user => ({ value: user.id, label: user.name }));
 }
 
 // Newsletters
@@ -201,7 +201,7 @@ export const saveNews = (news) => post(NEWSLETTERS, news);
 export const modifyNews = (news, id) => put(`${NEWSLETTERS}/${id}`, news);
 
 // Subscriptions
-export const getSubscribers = async () => (await get(SUBSCRIPTIONS)).data.items;
+export const getSubscribers = async (from, limit) => (await get(`${SUBSCRIPTIONS}?from=${from}&limit=${limit}`)).data;
 export const getSubscriber = async (id) => (await get(`${SUBSCRIPTIONS}/${id}`)).data;
 export const saveSubscriber = (subscriber) => post(SUBSCRIPTIONS, subscriber);
 export const modifySubscriber = (subscriber, id) => put(`${SUBSCRIPTIONS}/${id}`, subscriber);
@@ -250,7 +250,7 @@ export const getProjectReleases = async (projectId) => {
 }
 
 // Tweets
-export const getTweets = async () => (await get(TWEETS)).data.items;
+export const getTweets = async (from, limit) => (await get(`${TWEETS}?from=${from}&limit=${limit}`)).data;
 export const getTweet = async (id) => (await get(`${TWEETS}/${id}`)).data;
 export const saveTweet = (tweet) => post(TWEETS, tweet);
 export const modifyTweet = (tweet, id) => put(`${TWEETS}/${id}`, tweet);
@@ -277,11 +277,11 @@ export const saveRepoUrlsBulk = (bulkRequest) => post(`${REPO_URLS}/bulk`, bulkR
 export const modifyRepoUrl = (repoUrl, id) => put(`${REPO_URLS}/${id}`, repoUrl);
 export const deleteRepoUrl = (id) => destroy(`${REPO_URLS}/${id}`);
 
-export const getRepoUrls = async (filter = {}) => {
-    let queryString = '';
-    if (filter.status) queryString = `?status=${encodeURIComponent(filter.status)}`;
-    else if (filter.url) queryString = `?url=${encodeURIComponent(filter.url)}`;
-    else if (filter.tag)  queryString = `?tag=${encodeURIComponent(filter.tag)}`;
+export const getRepoUrls = async (from, limit, filter = {}) => {
+    let queryString = `?from=${from}&limit=${limit}`;
+    if (filter.status) queryString += `&status=${encodeURIComponent(filter.status)}`;
+    else if (filter.url) queryString += `&url=${encodeURIComponent(filter.url)}`;
+    else if (filter.tag)  queryString += `&tag=${encodeURIComponent(filter.tag)}`;
 
     return (await get(`${REPO_URLS}${queryString}`)).data;
 }

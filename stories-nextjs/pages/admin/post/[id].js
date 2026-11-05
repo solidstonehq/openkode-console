@@ -1,7 +1,7 @@
-import { Button, Grid, Card } from '@mantine/core';
+import { Accordion, Badge, Button, Card, Drawer } from '@mantine/core';
 import { useState, useEffect, useRef } from 'react';
 import { Box, Select, TextInput, Textarea } from '@mantine/core';
-import { ChevronLeft } from 'tabler-icons-react';
+import { ChevronLeft, Settings } from 'tabler-icons-react';
 import { getTemplates, deleteArticle, getArticle, getAuthorOptions, getCategories, getStatus, modifyArticle, saveArticle } from "../../../services/admin";
 import { useRouter } from 'next/router';
 import Layer from "../../../components/common/layer";
@@ -10,8 +10,8 @@ import ImageLoader from "../../../components/common/imageLoader";
 import CreateStory from "./create-story";
 import Notify from "../../../components/notification/notify";
 import { getUserRole } from '../../../services/dataService';
+import { cleanSlug, slugify } from "../../../services/utils";
 import { TagsInput } from "react-tag-input-component";
-
 
 function Story() {
 	const [userRole, setUserRole] = useState();
@@ -41,6 +41,9 @@ function Story() {
 	const [articleId, setArticleId] = useState('');
 	const [isFormValid, setIsFormValid] = useState(false);
 	const [isOpen, setIsOpen] = useState(false);
+	const [detailsOpen, setDetailsOpen] = useState(false);
+	// Existing articles keep their slug; new ones follow the title until the slug is edited by hand.
+	const [slugEdited, setSlugEdited] = useState(false);
 	const router = useRouter();
 	const tag = useRef(null);
 
@@ -89,6 +92,7 @@ function Story() {
 
 				setRecords(recordData);
 				setArticleId(article ? article.id : '');
+				setSlugEdited(!!article);
 				setStory(payload);
 				validate(payload);
 			} catch (error) {
@@ -131,15 +135,29 @@ function Story() {
 		setIsFormValid(!Object.values(newErrors).filter((e) => !!e).length)
 	};
 
-	const updateValue = (field, value) => {
+	const updateValues = (changes) => {
 		const newContact = {
 			...story,
-			[field]:  value
+			...changes
 		};
 		
 		setStory(newContact);
 		validate(newContact);
 	}
+
+	const updateValue = (field, value) => updateValues({ [field]: value });
+
+	const updateTitle = (title) => {
+		updateValues(slugEdited ? { title } : { title, slug: slugify(title) });
+	}
+
+	const updateSlug = (value) => {
+		const slug = cleanSlug(value);
+		setSlugEdited(slug !== '');
+		updateValue('slug', slug);
+	}
+
+	const detailsMissing = !story.category || (userRole !== 'AUTHOR' && (!story.authorId || !story.status));
 
 	const savePost = async(review) => {
 		try{
@@ -182,6 +200,16 @@ function Story() {
 					<ChevronLeft className="text-muted" size={18} /> <span className="text-muted">Posts</span>
 				</div>
 				<div>
+					<Button
+						size="xs"
+						variant="outline"
+						className="mr-10"
+						leftIcon={<Settings size={14} />}
+						rightIcon={detailsMissing ? <Badge color="red" size="xs" variant="filled">!</Badge> : null}
+						onClick={() => setDetailsOpen(true)}
+						>
+						Details
+					</Button>
 				{userRole === 'AUTHOR' &&
 					<Button 
 						size="xs"
@@ -211,125 +239,142 @@ function Story() {
 			</div>
 
 
-			<Grid grow>
-			<Grid.Col span={3}>
+			<Box p="md">
 
+				<Card shadow="sm" p="lg" className="mb-20">
+					<form>
+						<Textarea className={"mb-20"} 
+								  label="Title" 
+								  placeholder="Title" 
+								  value={story.title} 
+								  minRows={2} maxRows={4}
+								  onChange={(event) => updateTitle(event.currentTarget.value)} />
 
-			<Box>
-				
-			<Card shadow="sm" p="lg">
-				<form>
+						<TextInput className={"mb-20"} 
+								   label="Slug" 
+								   placeholder="slug-is-generated-from-the-title" 
+								   value={story.slug} 
+								   onChange={(event) => updateSlug(event.currentTarget.value)}
+								   onBlur={() => updateValue('slug', slugify(story.slug))} />
 
-				<TextInput className={"mb-20"} 
-						   label="Slug" 
-						   placeholder="Slug" 
-						   value={story.slug} 
-						   minRows={2}
-						   onChange={(event) => updateValue('slug', event.currentTarget.value)} />
+						<Textarea className={"mb-20"} 
+								  label="Description" 
+								  placeholder="Description" 
+								  value={story.description} 
+								  minRows={2} maxRows={4} 
+								  onChange={(event) => updateValue('description', event.currentTarget.value)}/>
 
-				<TextInput className={"mb-20"} 
-						   label="Canonical URL" 
-						   placeholder="https://" 
-						   value={story.canonicalUrl} 
-						   onChange={(event) => updateValue('canonicalUrl', event.currentTarget.value)} />
-			
-				<Textarea className={"mb-20"} 
-						  label="Title" 
-						  placeholder="Title" 
-						  value={story.title} 
-						  minRows={2} maxRows={4}
-						  onChange={(event) => updateValue('title', event.currentTarget.value)} />
-			
-				<Textarea className={"mb-20"} 
-						  label="Description" 
-						  placeholder="Description" 
-						  value={story.description} 
-						  minRows={2} maxRows={4} 
-						  onChange={(event) => updateValue('description', event.currentTarget.value)}/>
-				
-				<Select
-					label="Author"
-					className={"mb-20"}
-					placeholder="Author"
-					disabled={userRole === 'AUTHOR'}
-					searchable
-					nothingFound="No options"
-					value={story.authorId}
-					onChange={(event) => updateValue('authorId', event)}
-					data={records.authors}
-				/>
-			
-				<Select
-					label="Category"
-					className={"mb-20"}
-					placeholder="Category"
-					searchable
-					nothingFound="No options"
-					value={story.category}
-					onChange={(event) => updateValue('category', event)}
-					data={records.categories}
-				/>
+						<ImageLoader 
+							type={"posts"}
+							imageUrl={story.imageUrl} 
+							updateCoverImage = {(url) => { updateValue('imageUrl', url) }} 
+						/>
 
-				<Select
-					label="Template"
-					className={"mb-20"}
-					placeholder="Template"
-					disabled={userRole === 'AUTHOR'}
-					searchable
-					nothingFound="No options"
-					value={story.template}
-					onChange={(event) => updateValue('template', event)}
-					data={records.templates}
-				/>
-
-				<Select
-					label="Status"
-					className={"mb-20"}
-					placeholder="Status"
-					disabled={userRole === 'AUTHOR'}
-					searchable
-					nothingFound="No options"
-					value={story.status}
-					onChange={(event) => updateValue('status', event)}
-					data={records.status}
-				/>
-
-				<ImageLoader 
-				    type={"posts"}
-					imageUrl={story.imageUrl} 
-					updateCoverImage = {(url) => { updateValue('imageUrl', url) }} 
-				/>
-
-				<span className="tag-label">Tags</span>
-				<TagsInput
-					className="tag-input"
-					value={story.tags}
-					onChange={(tag) => {
-						updateValue('tags', tag)
-					}}
-					name="Tags"
-				/>
-
-				<Textarea className={"mb-20"} 
-						  label="Notes" 
-						  placeholder="Notes" 
-						  value={story.notes} 
-						  minRows={2} maxRows={4} 
-						  onChange={(event) => updateValue('notes', event.currentTarget.value)}/>
-			
-				</form>
+						<span className="tag-label">Tags</span>
+						<TagsInput
+							className="tag-input"
+							value={story.tags}
+							onChange={(tag) => {
+								updateValue('tags', tag)
+							}}
+							name="Tags"
+						/>
+					</form>
 				</Card>
-				
-			</Box>
-			</Grid.Col>
 
-			<Grid.Col span={9}> 
 				<CreateStory  content = {story.content} postContent = {(val) => {
 					updateValue('content', val)
 				}}/>
-			</Grid.Col>
 
-			</Grid>
+			</Box>
+
+			<Drawer
+				opened={detailsOpen}
+				onClose={() => setDetailsOpen(false)}
+				title="Article details"
+				position="right"
+				padding="md"
+				size="lg"
+			>
+				<Accordion multiple defaultValue={['publishing', 'seo']}>
+
+					<Accordion.Item value="publishing">
+						<Accordion.Control>Publishing</Accordion.Control>
+						<Accordion.Panel>
+							<Select withinPortal
+								label="Author"
+								className={"mb-20"}
+								placeholder="Author"
+								disabled={userRole === 'AUTHOR'}
+								searchable
+								nothingFound="No options"
+								value={story.authorId}
+								onChange={(event) => updateValue('authorId', event)}
+								data={records.authors}
+							/>
+
+							<Select withinPortal
+								label="Category"
+								className={"mb-20"}
+								placeholder="Category"
+								searchable
+								nothingFound="No options"
+								value={story.category}
+								onChange={(event) => updateValue('category', event)}
+								data={records.categories}
+							/>
+
+							<Select withinPortal
+								label="Template"
+								className={"mb-20"}
+								placeholder="Template"
+								disabled={userRole === 'AUTHOR'}
+								searchable
+								nothingFound="No options"
+								value={story.template}
+								onChange={(event) => updateValue('template', event)}
+								data={records.templates}
+							/>
+
+							<Select withinPortal
+								label="Status"
+								className={"mb-20"}
+								placeholder="Status"
+								disabled={userRole === 'AUTHOR'}
+								searchable
+								nothingFound="No options"
+								value={story.status}
+								onChange={(event) => updateValue('status', event)}
+								data={records.status}
+							/>
+						</Accordion.Panel>
+					</Accordion.Item>
+
+					<Accordion.Item value="seo">
+						<Accordion.Control>SEO</Accordion.Control>
+						<Accordion.Panel>
+							<TextInput className={"mb-20"} 
+									   label="Canonical URL" 
+									   placeholder="https://" 
+									   value={story.canonicalUrl} 
+									   onChange={(event) => updateValue('canonicalUrl', event.currentTarget.value)} />
+						</Accordion.Panel>
+					</Accordion.Item>
+
+					<Accordion.Item value="internal">
+						<Accordion.Control>Internal notes</Accordion.Control>
+						<Accordion.Panel>
+							<Textarea 
+									  label="Notes" 
+									  placeholder="Notes" 
+									  value={story.notes} 
+									  minRows={2} maxRows={4} 
+									  onChange={(event) => updateValue('notes', event.currentTarget.value)}/>
+						</Accordion.Panel>
+					</Accordion.Item>
+
+				</Accordion>
+			</Drawer>
 
 
 		</Layer>

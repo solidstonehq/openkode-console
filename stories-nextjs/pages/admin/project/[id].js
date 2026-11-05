@@ -9,6 +9,7 @@ import DeleteButton from "../../../components/common/DeleteButton";
 import ImageLoader from "../../../components/common/imageLoader";
 import CreateStory from "../post/create-story";
 import Notify from "../../../components/notification/notify";
+import { cleanSlug, slugify } from "../../../services/utils";
 import { TagsInput } from "react-tag-input-component";
 
 function CreateProject() {
@@ -37,6 +38,8 @@ function CreateProject() {
 
 	const [projectId, setPojectId] = useState('');
 	const [isFormValid, setIsFormValid] = useState(false);
+	// Existing projects keep their slug; new ones follow the title until the slug is edited by hand.
+	const [slugEdited, setSlugEdited] = useState(false);
 	const router = useRouter();
 	
 	useEffect(() => {
@@ -80,6 +83,7 @@ function CreateProject() {
 
 			setRecords(recordData);
 			setPojectId(project ? project.id : '');
+			setSlugEdited(!!project);
 			setProject(payload);
 			validate(payload);
 
@@ -106,15 +110,27 @@ function CreateProject() {
 		setIsFormValid(!Object.values(newErrors).filter((e) => !!e).length)
 	};
 
-	const updateValue = (field, value) => {
+	const updateValues = (changes) => {
 		
 		const newContact = {
 			...project,
-			[field]: value
+			...changes
 		};
 		
 		setProject(newContact);
 		validate(newContact);
+	}
+
+	const updateValue = (field, value) => updateValues({ [field]: value });
+
+	const updateTitle = (title) => {
+		updateValues(slugEdited ? { title } : { title, slug: slugify(title) });
+	}
+
+	const updateSlug = (value) => {
+		const slug = cleanSlug(value);
+		setSlugEdited(slug !== '');
+		updateValue('slug', slug);
 	}
 
 	const savePost = async() => {
@@ -174,121 +190,132 @@ function CreateProject() {
 			</div>
 
 
-			<Grid grow>
+			<Box p="md">
+			<form>
 
-			<Grid.Col span={12}>
-			<Box>
-				
-			<Card shadow="sm" p="lg">
-				<form>
+				<Card shadow="sm" p="lg" className="mb-20">
+					<Textarea className={"mb-20"} label="Title" 
+								placeholder="Title" value={project.title} minRows={2} maxRows={4}
+								onChange={(event) => updateTitle(event.currentTarget.value)} />
 
-				<TextInput className={"mb-20"} label="Slug" 
-							placeholder="Slug" value={project.slug} 
-							onChange={(event) => updateValue('slug', event.currentTarget.value)} />
-			
-				<Textarea className={"mb-20"} label="Title" 
-							placeholder="Title" value={project.title} 
-							onChange={(event) => updateValue('title', event.currentTarget.value)} />
-			
-				<Textarea className={"mb-20"} label="Description" 
-							placeholder="Description" 
-							value={project.description} minRows={2} maxRows={4} 
-							onChange={(event) => updateValue('description', event.currentTarget.value)}/>
-				
-				<Textarea className={"mb-20"} label="Version" 
-							placeholder="Version" value={project.latestVersion} 
-							onChange={(event) => updateValue('latestVersion', event.currentTarget.value)} />
+					<TextInput className={"mb-20"} label="Slug" 
+								placeholder="slug-is-generated-from-the-title" value={project.slug} 
+								onChange={(event) => updateSlug(event.currentTarget.value)}
+								onBlur={() => updateValue('slug', slugify(project.slug))} />
 
-				<Textarea className={"mb-20"} label="Homepage" 
-							placeholder="Homepage" value={project.homepage} 
-							onChange={(event) => updateValue('homepage', event.currentTarget.value)} />
+					<Textarea label="Description" 
+								placeholder="Description" 
+								value={project.description} minRows={2} maxRows={4} 
+								onChange={(event) => updateValue('description', event.currentTarget.value)}/>
+				</Card>
 
-				<Textarea className={"mb-20"} label="Repo URL" 
-							placeholder="RepoURL" value={project.repoUrl} 
-							onChange={(event) => updateValue('repoUrl', event.currentTarget.value)} />
+				<Card shadow="sm" p="lg" className="mb-20">
+					<Grid>
+						<Grid.Col span={6} md={3}>
+							<TextInput label="Version" placeholder="Version" value={project.latestVersion} 
+								onChange={(event) => updateValue('latestVersion', event.currentTarget.value)} />
+						</Grid.Col>
 
-				<Textarea className={"mb-20"} label="Primary Language" 
-							placeholder="PrimaryLanguage" value={project.primaryLanguage} 
-							onChange={(event) => updateValue('primaryLanguage', event.currentTarget.value)} />									
+						<Grid.Col span={6} md={3}>
+							<TextInput label="Primary Language" placeholder="Primary Language" value={project.primaryLanguage} 
+								onChange={(event) => updateValue('primaryLanguage', event.currentTarget.value)} />
+						</Grid.Col>
 
-				<Textarea className={"mb-20"} label="baseScore" 
-							placeholder="baseScore" value={project.baseScore} 
-							onChange={(event) => updateValue('baseScore', event.currentTarget.value)} />
-				
-				<Select
-					label="Status"
-					className={"mb-20"}
-					placeholder="Status"
-					searchable
-					nothingFound="No options"
-					value={project.status}
-					onChange={(event) => updateValue('status', event)}
-					data={records.status}
-				/>
-				
-				<ImageLoader 
-				    type={"projects"}
-					imageUrl={project.imageUrl} 
-					updateCoverImage = {(url) => { updateValue('imageUrl', url) }} 
-				/>
+						<Grid.Col span={6} md={3}>
+							<TextInput label="Base Score" placeholder="Base Score" value={project.baseScore} 
+								onChange={(event) => updateValue('baseScore', event.currentTarget.value)} />
+						</Grid.Col>
 
-					<div className={"mb-20"}>
-						<span className="tag-label">Tags</span>
-						<TagsInput
-							className="tag-input"
-							value={project.tags}
-							onChange={(tag) => {
-								updateValue('tags', tag)
-							}}
-							name="Tags"
-						/>
-					</div>
-						
-					<MultiSelect
-						label="License"
-						className={"mb-20"}
-						placeholder="License"
-						searchable
-						nothingFound="No options"
-						value={project.license}
-						onChange={(license) => updateValue('license', license)}
-						data={records.licenses}
+						<Grid.Col span={6} md={3}>
+							<Select withinPortal
+								label="Status"
+								placeholder="Status"
+								searchable
+								nothingFound="No options"
+								value={project.status}
+								onChange={(event) => updateValue('status', event)}
+								data={records.status}
+							/>
+						</Grid.Col>
+
+						<Grid.Col span={12} md={6}>
+							<TextInput label="Homepage" placeholder="Homepage" value={project.homepage} 
+								onChange={(event) => updateValue('homepage', event.currentTarget.value)} />
+						</Grid.Col>
+
+						<Grid.Col span={12} md={6}>
+							<TextInput label="Repo URL" placeholder="Repo URL" value={project.repoUrl} 
+								onChange={(event) => updateValue('repoUrl', event.currentTarget.value)} />
+						</Grid.Col>
+					</Grid>
+				</Card>
+
+				<Card shadow="sm" p="lg" className="mb-20">
+					<Grid>
+						<Grid.Col span={12} md={6}>
+							<MultiSelect withinPortal
+								label="License"
+								placeholder="License"
+								searchable
+								nothingFound="No options"
+								value={project.license}
+								onChange={(license) => updateValue('license', license)}
+								data={records.licenses}
+							/>
+						</Grid.Col>
+
+						<Grid.Col span={12} md={6}>
+							<span className="tag-label">Tags</span>
+							<TagsInput
+								className="tag-input"
+								value={project.tags}
+								onChange={(tag) => {
+									updateValue('tags', tag)
+								}}
+								name="Tags"
+							/>
+						</Grid.Col>
+
+						<Grid.Col span={12} md={6}>
+							<span className="tag-label">Tech Stack</span>
+							<TagsInput
+								className="tag-input"
+								value={project.techStack}
+								onChange={(techStack) => {
+									updateValue('techStack', techStack)
+								}}
+								name="Tech Stack"
+							/>
+						</Grid.Col>
+
+						<Grid.Col span={12} md={6}>
+							<span className="tag-label">Resource Links</span>
+							<TagsInput
+								className="tag-input"
+								value={project.resourceLinks}
+								onChange={(resourceLinks) => {
+									updateValue('resourceLinks', resourceLinks)
+								}}
+								name="Url"
+							/>
+						</Grid.Col>
+					</Grid>
+				</Card>
+
+				<Card shadow="sm" p="lg" className="mb-20">
+					<ImageLoader 
+						type={"projects"}
+						imageUrl={project.imageUrl} 
+						updateCoverImage = {(url) => { updateValue('imageUrl', url) }} 
 					/>
-
-					<div className={"mb-20"}>
-						<span className="tag-label">Tech Stack</span>
-						<TagsInput
-							className="tag-input"
-							value={project.techStack}
-							onChange={(techStack) => {
-								updateValue('techStack', techStack)
-							}}
-							name="Tech Stack"
-						/>
-					</div>
-
-					<div className={"mb-20"}>
-						<span className="tag-label">Resource Links</span>
-						<TagsInput
-							className="tag-input"
-							value={project.resourceLinks}
-							onChange={(resourceLinks) => {
-								updateValue('resourceLinks', resourceLinks)
-							}}
-							name="Url"
-						/>
-					</div>
+				</Card>
 
 				<CreateStory  content = {project.content} postContent = {(val) => {
 					updateValue('content', val)
 				}}/>
-				</form>
-				</Card>
-				
-			</Box>
-			</Grid.Col>
 
-			</Grid>
+			</form>
+			</Box>
 
 
 		</Layer>

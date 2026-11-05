@@ -82,7 +82,7 @@ const ProjectFilter = ({onFilter, onClearFilter}) => {
                     onChange={(event) => updateValue('tags', event.currentTarget.value)}
                 />
 
-				<Select
+				<Select withinPortal
 					label="Status"
 					className={"mb-20"}
 					placeholder="Status"

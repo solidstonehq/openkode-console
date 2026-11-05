@@ -9,6 +9,7 @@ import DeleteButton from "../../../components/common/DeleteButton";
 import CreateStory from "../post/create-story";
 import ImageLoader from "../../../components/common/imageLoader";
 import Notify from "../../../components/notification/notify";
+import { cleanSlug, slugify } from "../../../services/utils";
 import { TagsInput } from "react-tag-input-component";
 
 // Backend timestamps carry no zone ("2026-10-20T13:18:27"); datetime-local needs "YYYY-MM-DDTHH:mm".
@@ -47,6 +48,8 @@ function Event() {
 
 	const [eventId, setEventId] = useState('');
 	const [isFormValid, setIsFormValid] = useState(false);
+	// Existing events keep their slug; new ones follow the title until the slug is edited by hand.
+	const [slugEdited, setSlugEdited] = useState(false);
 	const router = useRouter();
 
 	useEffect(() => {
@@ -93,6 +96,7 @@ function Event() {
 
 				setRecords({ eventTypes, modes, paymentModes, status });
 				setEventId(existing ? existing.id : '');
+				setSlugEdited(!!existing);
 				setEvent(payload);
 				validate(payload);
 			} catch (error) {
@@ -117,14 +121,26 @@ function Event() {
 		setIsFormValid(!Object.values(newErrors).filter((e) => !!e).length)
 	};
 
-	const updateValue = (field, value) => {
+	const updateValues = (changes) => {
 		const newEvent = {
 			...event,
-			[field]:  value
+			...changes
 		};
 
 		setEvent(newEvent);
 		validate(newEvent);
+	}
+
+	const updateValue = (field, value) => updateValues({ [field]: value });
+
+	const updateTitle = (title) => {
+		updateValues(slugEdited ? { title } : { title, slug: slugify(title) });
+	}
+
+	const updateSlug = (value) => {
+		const slug = cleanSlug(value);
+		setSlugEdited(slug !== '');
+		updateValue('slug', slug);
 	}
 
 	const saveEventData = async() => {
@@ -156,7 +172,7 @@ function Event() {
 	}
 
 	const text = (label, field, placeholder, props = {}) => (
-		<TextInput className={"mb-20"}
+		<TextInput
 				   label={label}
 				   placeholder={placeholder || label}
 				   value={event[field]}
@@ -165,9 +181,8 @@ function Event() {
 	);
 
 	const select = (label, field, data) => (
-		<Select
+		<Select withinPortal
 			label={label}
-			className={"mb-20"}
 			placeholder={label}
 			searchable
 			nothingFound="No options"
@@ -175,6 +190,13 @@ function Event() {
 			onChange={(value) => updateValue(field, value || '')}
 			data={data}
 		/>
+	);
+
+	// Grid cell: full width on small screens, `md` of 12 columns on larger ones.
+	const col = (md, children) => (
+		<Grid.Col span={12} md={md}>
+			{children}
+		</Grid.Col>
 	);
 
 	return (
@@ -199,64 +221,78 @@ function Event() {
 			</div>
 
 
-			<Grid grow>
-			<Grid.Col span={3}>
+			<Box p="md">
+			<form>
 
-			<Box>
+				<Card shadow="sm" p="lg" className="mb-20">
+					<TextInput className={"mb-20"}
+							   label="Title"
+							   placeholder="Title"
+							   value={event.title}
+							   onChange={(e) => updateTitle(e.currentTarget.value)} />
 
-			<Card shadow="sm" p="lg">
-				<form>
-
-				{text('Slug', 'slug')}
-				{text('Title', 'title')}
-
-				{select('Event Type', 'eventType', records.eventTypes)}
-				{select('Mode', 'mode', records.modes)}
-				{select('Payment Mode', 'paymentMode', records.paymentModes)}
-				{select('Status', 'status', records.status)}
-
-				{text('Start', 'startAt', null, { type: 'datetime-local' })}
-				{text('End', 'endAt', null, { type: 'datetime-local' })}
-				{text('Timezone', 'timezone', 'Asia/Kolkata')}
-
-				{text('Venue', 'venue')}
-				{text('City', 'city')}
-				{text('State', 'state')}
-				{text('Country', 'country')}
-
-				{text('Organizer Name', 'organizerName')}
-				{text('Organizer URL', 'organizerUrl', 'https://')}
-				{text('Event URL', 'eventUrl', 'https://')}
-
-				<ImageLoader
-					type={"events"}
-					imageUrl={event.imageUrl}
-					updateCoverImage = {(url) => { updateValue('imageUrl', url) }}
-				/>
-
-				<span className="tag-label">Tags</span>
-				<TagsInput
-					className="tag-input"
-					value={event.tags}
-					onChange={(tag) => {
-						updateValue('tags', tag)
-					}}
-					name="Tags"
-				/>
-
-				</form>
+					<TextInput label="Slug"
+							   placeholder="slug-is-generated-from-the-title"
+							   value={event.slug}
+							   onChange={(e) => updateSlug(e.currentTarget.value)}
+							   onBlur={() => updateValue('slug', slugify(event.slug))} />
 				</Card>
 
-			</Box>
-			</Grid.Col>
+				<Card shadow="sm" p="lg" className="mb-20">
+					<Grid>
+						{col(3, select('Event Type', 'eventType', records.eventTypes))}
+						{col(3, select('Mode', 'mode', records.modes))}
+						{col(3, select('Payment Mode', 'paymentMode', records.paymentModes))}
+						{col(3, select('Status', 'status', records.status))}
 
-			<Grid.Col span={9}>
+						{col(4, text('Start', 'startAt', null, { type: 'datetime-local' }))}
+						{col(4, text('End', 'endAt', null, { type: 'datetime-local' }))}
+						{col(4, text('Timezone', 'timezone', 'Asia/Kolkata'))}
+					</Grid>
+				</Card>
+
+				<Card shadow="sm" p="lg" className="mb-20">
+					<Grid>
+						{col(12, text('Venue', 'venue'))}
+
+						{col(4, text('City', 'city'))}
+						{col(4, text('State', 'state'))}
+						{col(4, text('Country', 'country'))}
+					</Grid>
+				</Card>
+
+				<Card shadow="sm" p="lg" className="mb-20">
+					<Grid>
+						{col(4, text('Organizer Name', 'organizerName'))}
+						{col(4, text('Organizer URL', 'organizerUrl', 'https://'))}
+						{col(4, text('Event URL', 'eventUrl', 'https://'))}
+					</Grid>
+				</Card>
+
+				<Card shadow="sm" p="lg" className="mb-20">
+					<ImageLoader
+						type={"events"}
+						imageUrl={event.imageUrl}
+						updateCoverImage = {(url) => { updateValue('imageUrl', url) }}
+					/>
+
+					<span className="tag-label">Tags</span>
+					<TagsInput
+						className="tag-input"
+						value={event.tags}
+						onChange={(tag) => {
+							updateValue('tags', tag)
+						}}
+						name="Tags"
+					/>
+				</Card>
+
 				<CreateStory  content = {event.content} postContent = {(val) => {
 					updateValue('content', val)
 				}}/>
-			</Grid.Col>
 
-			</Grid>
+			</form>
+			</Box>
 
 
 		</Layer>

@@ -5,7 +5,19 @@ export {
     getSocialShareLinks,
     getFullUrlPath,
     getImageUrl,
-    getViewCountText
+    getViewCountText,
+    slugify,
+    cleanSlug
+}
+
+// Slug from a title: lowercase letters, digits and single hyphens only.
+function slugify(value) {
+    return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+// Slug typed by hand: same rules, but keep a trailing hyphen so the next word can be typed.
+function cleanSlug(value) {
+    return value.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/-{2,}/g, '-');
 }
 
 const DEFAULT_IMAGE = '/assets/imgs/theme/foss.jpg'

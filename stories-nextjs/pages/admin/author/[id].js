@@ -169,7 +169,7 @@ function CreateAuthor() {
 								updateCoverImage = {(url) => {updateValue('imageUrl', url)}} 
 						/>
 
-						<Select
+						<Select withinPortal
 							label="Users"
 							className={"mb-20"}
 							placeholder="User"

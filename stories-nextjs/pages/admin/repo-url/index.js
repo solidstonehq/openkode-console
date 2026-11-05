@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Layer from "../../../components/common/layer";
 import { Badge, Button, Container, Group, Select, SegmentedControl, Table, Text, TextInput } from '@mantine/core';
+import { ChevronLeft, ChevronRight } from 'tabler-icons-react';
 import { getRepoUrls } from "../../../services/admin";
 import { useRouter } from 'next/router';
 import moment from 'moment';
@@ -25,12 +26,19 @@ function RepoUrlList() {
     const [repoUrls, setRepoUrls] = useState([]);
     const [filterField, setFilterField] = useState('status');
     const [filterValue, setFilterValue] = useState('');
+    const [appliedFilter, setAppliedFilter] = useState({});
+    const [skip, setSkip] = useState(0);
+    const limit = 10;
+    const [nextBatchAvail, setNextBatchAvail] = useState(false);
+
+    const load = async(from, filter) => {
+        const data = await getRepoUrls(from, limit, filter);
+        setRepoUrls(data.items || []);
+        setNextBatchAvail(!!data.nextBatchAvailable);
+    };
 
     useEffect(() => {
-        (async() => {
-            const data = await getRepoUrls();
-            setRepoUrls(data);
-        })();
+        load(0, {});
     }, []);
 
     const navigateTo = (repoUrl) => {
@@ -39,14 +47,27 @@ function RepoUrlList() {
 
     const search = async() => {
         if (!filterValue) return;
-        const data = await getRepoUrls({ [filterField]: filterValue });
-        setRepoUrls(data);
+        const filter = { [filterField]: filterValue };
+        setAppliedFilter(filter);
+        setSkip(0);
+        await load(0, filter);
     };
 
     const clear = async() => {
         setFilterValue('');
-        const data = await getRepoUrls();
-        setRepoUrls(data);
+        setAppliedFilter({});
+        setSkip(0);
+        await load(0, {});
+    };
+
+    const increment = async() => {
+        setSkip(skip + limit);
+        await load(skip + limit, appliedFilter);
+    };
+
+    const decrement = async() => {
+        setSkip(skip - limit);
+        await load(skip - limit, appliedFilter);
     };
 
     const handleFieldChange = (field) => {
@@ -59,6 +80,20 @@ function RepoUrlList() {
             <Layer>
                 <Container style={{ margin: 30, marginLeft: 250 }}
                     sx={(theme) => ({ backgroundColor: theme.colors.gray[0] })}>
+
+                    <div className="d-flex justify-content-between">
+                        <div className="d-flex align-items-center">
+                            <Button disabled={skip === 0} variant="outline" onClick={decrement} leftIcon={<ChevronLeft size={14} />}>
+                                Previous
+                            </Button>
+                        </div>
+                        <div>
+                            <Button disabled={!nextBatchAvail} variant="outline" onClick={increment} rightIcon={<ChevronRight size={14} />}>
+                                Next
+                            </Button>
+                        </div>
+                    </div>
+                    <br></br>
 
                     <div className="d-flex justify-content-between">
                         <div className="d-flex align-items-center">
@@ -90,7 +125,7 @@ function RepoUrlList() {
                         />
 
                         {filterField === 'status' ? (
-                            <Select
+                            <Select withinPortal
                                 placeholder="Select status"
                                 data={STATUS_OPTIONS}
                                 value={filterValue}

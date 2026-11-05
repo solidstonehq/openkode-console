@@ -60,7 +60,7 @@ const EventFilter = ({onFilter, onClearFilter}) => {
             title="Event Filter"
           >
 
-				<Select
+				<Select withinPortal
 					label="Event Type"
 					className={"mb-20"}
 					placeholder="Event Type"
@@ -71,7 +71,7 @@ const EventFilter = ({onFilter, onClearFilter}) => {
 					data={records.eventTypes}
 				/>
 
-				<Select
+				<Select withinPortal
 					label="Mode"
 					className={"mb-20"}
 					placeholder="Mode"
@@ -82,7 +82,7 @@ const EventFilter = ({onFilter, onClearFilter}) => {
 					data={records.modes}
 				/>
 
-				<Select
+				<Select withinPortal
 					label="Payment Mode"
 					className={"mb-20"}
 					placeholder="Payment Mode"
@@ -93,7 +93,7 @@ const EventFilter = ({onFilter, onClearFilter}) => {
 					data={records.paymentModes}
 				/>
 
-				<Select
+				<Select withinPortal
 					label="Status"
 					className={"mb-20"}
 					placeholder="Status"

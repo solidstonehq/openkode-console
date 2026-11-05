@@ -196,7 +196,7 @@ function CreateRepoUrl() {
                                             value={repoUrl.url}
                                             onChange={(e) => updateValue('url', e.currentTarget.value)}
                                         />
-                                        <Select
+                                        <Select withinPortal
                                             className="mb-20"
                                             label="Status"
                                             placeholder="Select status"
@@ -238,7 +238,7 @@ function CreateRepoUrl() {
                                                 validateBulk(updated);
                                             }}
                                         />
-                                        <Select
+                                        <Select withinPortal
                                             className="mb-20"
                                             label="Status"
                                             placeholder="Select status"
