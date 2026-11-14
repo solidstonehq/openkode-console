@@ -10,6 +10,7 @@ import { TagsInput } from "react-tag-input-component";
 import GalleryFilter from './gallery-filter';
 
 const LIMIT = 12;
+const MAX_TAGS = 4;
 
 function Gallery() {
 	const [images, setImages] = useState([]);
@@ -193,7 +194,10 @@ function Gallery() {
 								</Card.Section>
 
 								<Group spacing={4} mt="sm" style={{ minHeight: 24 }}>
-									{(image.tags || []).map((tag) => <Badge key={tag} size="sm">{tag}</Badge>)}
+									{(image.tags || []).slice(0, MAX_TAGS).map((tag) => <Badge key={tag} size="sm">{tag}</Badge>)}
+									{(image.tags || []).length > MAX_TAGS &&
+										<Badge size="sm" color="gray" title={image.tags.slice(MAX_TAGS).join(', ')}>+{image.tags.length - MAX_TAGS}</Badge>
+									}
 								</Group>
 
 								<Group position="right" spacing={4} mt="sm">
