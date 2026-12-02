@@ -1,4 +1,4 @@
-import { destroy, get, post, put } from './dataService';
+import { destroy, get, post, postFormData, put } from './dataService';
 import { encrypt } from './crypto';
 
 // API routes
@@ -19,6 +19,7 @@ const FILE_STORE_IMAGES = 'file-store/images';
 const IMAGES = 'images';
 const CONTENT = 'content';
 const EVENTS = 'events';
+const TASKS = 'tasks'
 
 const TOKEN_KEY = 'auth-token';
 const USER_ROLE_KEY = 'user-role';
@@ -326,6 +327,13 @@ export const saveContent = (content) => post(CONTENT, content);
 export const modifyContent = (content, id) => put(`${CONTENT}/${id}`, content);
 export const deleteContent = (id) => destroy(`${CONTENT}/${id}`);
 
+export const importContent = async (file) => {
+    const bodyFormData = new FormData();
+    bodyFormData.append('file', file);
+
+    return (await postFormData(`${CONTENT}/import`, bodyFormData)).data;
+}
+
 export const getContents = async (from, limit, filter = {}) => {
     let queryString = `from=${from}&limit=${limit}`
 
@@ -337,7 +345,7 @@ export const getContents = async (from, limit, filter = {}) => {
 }
 
 // Licenses
-export const getAllLicenses = () => get(`${LICENSES}?from=0&limit=1000&osiApproved=true`);
+export const getAllLicenses = () => get(`${LICENSES}/all?from=0&limit=1000&osiApproved=true`);
 
 export const getAllLicenseNames = async () => {
     if (licenses.length > 0) return licenses;
@@ -349,3 +357,18 @@ export const getAllLicenseNames = async () => {
 
     return licenses;
 }
+
+export const getLicenses = async (from, limit, filter = {}) => {
+    let queryString = `from=${from}&limit=${limit}`
+
+    if (filter.name) queryString += `&name=${encodeURIComponent(filter.name)}`
+
+    return (await get(`${LICENSES}?${queryString}`)).data;
+}
+export const getLicense = async (id) => (await get(`${LICENSES}/${id}`)).data;
+export const saveLicense = (license) => post(LICENSES, license);
+export const modifyLicense = (License, id) => put(`${LICENSES}/${id}`, License);
+export const deleteLicense = (id) => destroy(`${LICENSES}/${id}`);
+
+export const generateSitemapTask = () => post(`${TASKS}/generate-sitemap`);
+export const reIndexTask = () => post(`${TASKS}/reindex`);

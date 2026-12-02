@@ -11,7 +11,7 @@ function Project() {
 	const router = useRouter();
 	const [projects, setProjects] = useState([]);
 	const [skip, setSkip] = useState(0);
-	const [limit, setLimit] = useState(10);
+	const [limit, setLimit] = useState(20);
 	const [ nextBatchAvail, setNextBatchAvail] = useState(false);
 	const [filter, setFilter] = useState({});
 
@@ -35,18 +35,18 @@ function Project() {
 	}
 
 	const increment = async() => {
-		setSkip(skip + 10);
+		setSkip(skip + limit);
 		setLimit(limit);
 
-		const projects = await getProjects(skip + 10, limit, filter );
+		const projects = await getProjects(skip + limit, limit, filter );
 		updateState(projects);
 	};
 
 	const decrement = async() => {
-		setSkip(skip - 10);
+		setSkip(skip - limit);
 		setLimit(limit);
 
-		const projects = await getProjects(skip - 10, limit, filter);
+		const projects = await getProjects(skip - limit, limit, filter);
 		updateState(projects);
 	};
 

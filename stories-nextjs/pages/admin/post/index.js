@@ -14,7 +14,7 @@ function Post() {
 	const [articles, setArticles] = useState([]);
 	const [categoryMap, setCategoryMap] = useState(new Map());
 	const [skip, setSkip] = useState(0);
-	const [limit, setLimit] = useState(10);
+	const [limit, setLimit] = useState(20);
 	const [nextBatchAvail, setNextBatchAvail] = useState(false);
 	const [filter, setFilter] = useState({});
 
@@ -46,18 +46,18 @@ function Post() {
 	}
 
 	const increment = async() => {
-		setSkip(skip + 10);
+		setSkip(skip + limit);
 		setLimit(limit);
 
-		const articles = await getArticles(skip + 10, limit, filter);
+		const articles = await getArticles(skip + limit, limit, filter);
 		updateState(articles);
 	};
 
 	const decrement = async() => {
-		setSkip(skip - 10);
+		setSkip(skip - limit);
 		setLimit(limit);
 
-		const articles = await getArticles(skip - 10, limit, filter);
+		const articles = await getArticles(skip - limit, limit, filter);
 		updateState(articles);
 	};
 

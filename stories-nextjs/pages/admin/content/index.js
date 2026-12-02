@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Layer from "../../../components/common/layer";
-import { getContents } from "../../../services/admin";
-import { Button, Container, Text } from '@mantine/core';
+import Notify from "../../../components/notification/notify";
+import { getContents, importContent } from "../../../services/admin";
+import { Button, Container, FileButton, Text } from '@mantine/core';
 import { ChevronLeft, ChevronRight } from 'tabler-icons-react';
 import { useRouter } from 'next/router';
 import moment from 'moment';
@@ -11,9 +12,11 @@ function Content() {
 	const router = useRouter();
 	const [contents, setContents] = useState([]);
 	const [skip, setSkip] = useState(0);
-	const [limit, setLimit] = useState(10);
+	const [limit, setLimit] = useState(20);
 	const [nextBatchAvail, setNextBatchAvail] = useState(false);
 	const [filter, setFilter] = useState({});
+	const [importing, setImporting] = useState(false);
+	const resetRef = useRef(null);
 
 	useEffect(() => {
 		(async() => {
@@ -33,19 +36,39 @@ function Content() {
 		setNextBatchAvail(!!contents.nextBatchAvailable);
 	}
 
+	const importFile = async(file) => {
+		if (!file) return;
+
+		setImporting(true);
+		try {
+			await importContent(file);
+			Notify('You did great', 'Content imported');
+
+			setSkip(0);
+			const contents = await getContents(0, limit, filter);
+			updateState(contents);
+		} catch (error) {
+			Notify(error.response && error.response.data ? error.response.data.message : error.message, null, 6000, 'red', false);
+		} finally {
+			setImporting(false);
+			// Lets the same file be picked again.
+			resetRef.current && resetRef.current();
+		}
+	};
+
 	const increment = async() => {
-		setSkip(skip + 10);
+		setSkip(skip + limit);
 		setLimit(limit);
 
-		const contents = await getContents(skip + 10, limit, filter);
+		const contents = await getContents(skip + limit, limit, filter);
 		updateState(contents);
 	};
 
 	const decrement = async() => {
-		setSkip(skip - 10);
+		setSkip(skip - limit);
 		setLimit(limit);
 
-		const contents = await getContents(skip - 10, limit, filter);
+		const contents = await getContents(skip - limit, limit, filter);
 		updateState(contents);
 	};
 
@@ -106,6 +129,10 @@ function Content() {
 						</div>
 						<div>
 							<ContentFilter onFilter={onFilter} onClearFilter={onClearFilter}/>
+
+							<FileButton resetRef={resetRef} onChange={importFile}>
+								{(props) => <Button {...props} variant="outline" className="mr-10" loading={importing}>Import</Button>}
+							</FileButton>
 
 							<Button
 								onClick = {() => createContent()}

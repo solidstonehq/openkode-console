@@ -9,7 +9,7 @@ import { ChevronLeft, ChevronRight, Copy, Edit, Trash } from 'tabler-icons-react
 import { TagsInput } from "react-tag-input-component";
 import GalleryFilter from './gallery-filter';
 
-const LIMIT = 12;
+const LIMIT = 20;
 const MAX_TAGS = 4;
 
 function Gallery() {

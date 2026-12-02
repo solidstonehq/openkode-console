@@ -10,7 +10,7 @@ function Author() {
 	const router = useRouter();
 	const [authors, setAuthors] = useState([]);
 	const [skip, setSkip] = useState(0);
-	const [limit, setLimit] = useState(10);
+	const [limit, setLimit] = useState(20);
 	const [ nextBatchAvail, setNextBatchAvail] = useState(false);
 
 	useEffect(() => {
@@ -28,17 +28,17 @@ function Author() {
 	};
 
 	const increment = async() => {
-		setSkip(skip + 10);
+		setSkip(skip + limit);
 		setLimit(limit);
-		const authors = await getAuthors(skip + 10, limit);
+		const authors = await getAuthors(skip + limit, limit);
 		setAuthors(authors.items || []);
 		setNextBatchAvail(!!authors.nextBatchAvailable);
 	};
 
 	const decrement = async() => {
-		setSkip(skip - 10);
+		setSkip(skip - limit);
 		setLimit(limit );
-		const authors = await getAuthors(skip - 10, limit);
+		const authors = await getAuthors(skip - limit, limit);
 		setAuthors(authors.items || []);
 		setNextBatchAvail(!!authors.nextBatchAvailable);
 	};

@@ -9,7 +9,7 @@ function Subscriber() {
 	const router = useRouter();
 	const [subscribers, setSubscribers] = useState([]);
 	const [skip, setSkip] = useState(0);
-	const limit = 10;
+	const limit = 20;
 	const [nextBatchAvail, setNextBatchAvail] = useState(false);
 
 	const load = async(from) => {

@@ -21,7 +21,7 @@ export {
     put,
     patch,
     destroy,
-    postImage,
+    postFormData,
     buildWhereFilter,
     buildOptions,
     getToken,
@@ -63,7 +63,7 @@ function getCmsUrl(route, options) {
     return `${CMS_API_SERVER}${API_ROUTE}/${route}${options}`
 }
 
-async function postImage(route, payload, options) {
+async function postFormData(route, payload, options) {
     try {
         let response = await axios.post(getUrl(route, options), payload , {
             headers: {

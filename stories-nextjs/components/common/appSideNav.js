@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import Link from "next/link";
 import { useRouter } from 'next/router';
-import { AddressBook, BrandTwitter, Article, CalendarEvent, Photo, Folders, FileText , FilePencil, ChevronDown, ChevronRight, Key, Link as LinkIcon, Phone, User, Users, News, Notes, Settings } from 'tabler-icons-react';
+import { AddressBook, BrandTwitter, Article, CalendarEvent, Photo, Folders, FileText , FilePencil, Certificate, ChevronDown, ChevronRight, Key, ListCheck, Link as LinkIcon, Phone, User, Users, News, Notes, Settings } from 'tabler-icons-react';
 import { Collapse, ThemeIcon, UnstyledButton, Group, Text } from '@mantine/core';
 import { getUserRole } from '../../services/dataService';
 
@@ -45,6 +45,7 @@ const groups = [
 			{ icon: <Notes size={16} />,  label: 'Post', path: 'post'},
 			{ icon: <FilePencil size={16} />,  label: 'Author', path: 'author' },
 			{ icon: <Folders size={16} />,  label: 'Project', path: 'project' },
+			{ icon: <Certificate size={16} />,  label: 'License', path: 'license' },
 			{ icon: <CalendarEvent size={16} />,  label: 'Events', path: 'events' },
 			{ icon: <Article size={16} />,  label: 'Content', path: 'content' },
 			{ icon: <Photo size={16} />,  label: 'Gallery', path: 'gallery' },
@@ -60,10 +61,11 @@ const groups = [
 		]
 	},
 	{
-		title: 'People',
+		title: 'Admin',
 		links: [
 			{ icon: <Phone size={16} />,  label: 'Contact', path: 'contact' },
 			{ icon: <User size={16} />,  label: 'User', path: 'user' },
+			{ icon: <ListCheck size={16} />,  label: 'Tasks', path: 'tasks' },
 		]
 	},
 	{
