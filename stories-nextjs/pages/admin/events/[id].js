@@ -1,15 +1,16 @@
-import { Button, Grid, Card } from '@mantine/core';
+import { Button, Card, Grid, Group } from '@mantine/core';
 import { useState, useEffect } from 'react';
 import { Box, Select, TextInput } from '@mantine/core';
-import { ChevronLeft } from 'tabler-icons-react';
-import { deleteEvent, getEvent, getEventModes, getEventTypes, getPaymentModes, getStatus, modifyEvent, saveEvent } from "../../../services/admin";
+import { ChevronLeft, Wand } from 'tabler-icons-react';
+import { deleteEvent, fetchEventDetails, getEvent, getEventModes, getEventTypes, getPaymentModes, getStatus, modifyEvent, saveEvent } from "../../../services/admin";
 import { useRouter } from 'next/router';
 import Layer from "../../../components/common/layer";
 import DeleteButton from "../../../components/common/DeleteButton";
 import CreateStory from "../post/create-story";
 import ImageLoader from "../../../components/common/imageLoader";
 import Notify from "../../../components/notification/notify";
-import { cleanSlug, slugify } from "../../../services/utils";
+import { cleanSlug, eventSlugify, randomSuffix, slugify } from "../../../services/utils";
+import { buildFill, mapEventNode } from "../../../services/eventParser";
 import { TagsInput } from "react-tag-input-component";
 
 // Backend timestamps carry no zone ("2026-10-20T13:18:27"); datetime-local needs "YYYY-MM-DDTHH:mm".
@@ -23,7 +24,6 @@ function Event() {
 		content: '',
 		startAt: '',
 		endAt: '',
-		timezone: '',
 		eventType: '',
 		mode: '',
 		paymentMode: '',
@@ -34,6 +34,7 @@ function Event() {
 		organizerName: '',
 		organizerUrl: '',
 		eventUrl: '',
+		sourceUrl: '',
 		imageUrl: '',
 		status: '',
 		tags: []
@@ -48,8 +49,11 @@ function Event() {
 
 	const [eventId, setEventId] = useState('');
 	const [isFormValid, setIsFormValid] = useState(false);
-	// Existing events keep their slug; new ones follow the title until the slug is edited by hand.
+	// Existing events keep their slug; new ones follow the title (plus a random suffix) until the slug is edited by hand.
 	const [slugEdited, setSlugEdited] = useState(false);
+	// Fixed for this form, so the slug doesn't change on every keystroke.
+	const [slugSuffix] = useState(() => randomSuffix());
+	const [filling, setFilling] = useState(false);
 	const router = useRouter();
 
 	useEffect(() => {
@@ -78,7 +82,6 @@ function Event() {
 					content: text('content'),
 					startAt: toInputValue(text('startAt')),
 					endAt: toInputValue(text('endAt')),
-					timezone: existing ? text('timezone') : Intl.DateTimeFormat().resolvedOptions().timeZone,
 					eventType: text('eventType'),
 					mode: text('mode'),
 					paymentMode: text('paymentMode'),
@@ -89,6 +92,7 @@ function Event() {
 					organizerName: text('organizerName'),
 					organizerUrl: text('organizerUrl'),
 					eventUrl: text('eventUrl'),
+					sourceUrl: text('sourceUrl'),
 					imageUrl: text('imageUrl'),
 					status: text('status'),
 					tags: existing && existing.tags ? existing.tags : []
@@ -134,13 +138,40 @@ function Event() {
 	const updateValue = (field, value) => updateValues({ [field]: value });
 
 	const updateTitle = (title) => {
-		updateValues(slugEdited ? { title } : { title, slug: slugify(title) });
+		updateValues(slugEdited ? { title } : { title, slug: eventSlugify(title, slugSuffix) });
 	}
 
 	const updateSlug = (value) => {
 		const slug = cleanSlug(value);
 		setSlugEdited(slug !== '');
 		updateValue('slug', slug);
+	}
+
+	// Reads the event details published on the Event URL and Source URL pages and fills the fields that are still empty.
+	const fillFromUrls = async() => {
+		const urls = [...new Set([event.eventUrl, event.sourceUrl].map((url) => url.trim()).filter(Boolean))];
+
+		setFilling(true);
+		try {
+			const results = await fetchEventDetails(urls);
+			const changes = buildFill(event, results.filter((result) => result.event).map((result) => mapEventNode(result.event)));
+
+			if (changes.title && !slugEdited) {
+				changes.slug = eventSlugify(changes.title, slugSuffix);
+			}
+
+			if (Object.keys(changes).length > 0) {
+				updateValues(changes);
+				Notify('Form filled', `${Object.keys(changes).length} fields were filled from the page`);
+			} else {
+				const failed = results.find((result) => result.error);
+				Notify(failed ? failed.error : 'No new event details found on the page', null, 6000, 'red', false);
+			}
+		} catch (error) {
+			Notify(error.message, null, 6000, 'red', false);
+		} finally {
+			setFilling(false);
+		}
 	}
 
 	const saveEventData = async() => {
@@ -231,11 +262,27 @@ function Event() {
 							   value={event.title}
 							   onChange={(e) => updateTitle(e.currentTarget.value)} />
 
-					<TextInput label="Slug"
+					<TextInput className={"mb-20"}
+							   label="Slug"
 							   placeholder="slug-is-generated-from-the-title"
 							   value={event.slug}
 							   onChange={(e) => updateSlug(e.currentTarget.value)}
 							   onBlur={() => updateValue('slug', slugify(event.slug))} />
+
+					<Grid>
+						{col(6, text('Event URL', 'eventUrl', 'https://'))}
+						{col(6, text('Source URL', 'sourceUrl', 'https://'))}
+					</Grid>
+
+					<Group position="right" mt="md">
+						<Button size="xs" variant="outline"
+								leftIcon={<Wand size={14} />}
+								loading={filling}
+								disabled={!event.eventUrl.trim() && !event.sourceUrl.trim()}
+								onClick={fillFromUrls}>
+							Auto-fill from URLs
+						</Button>
+					</Group>
 				</Card>
 
 				<Card shadow="sm" p="lg" className="mb-20">
@@ -245,9 +292,8 @@ function Event() {
 						{col(3, select('Payment Mode', 'paymentMode', records.paymentModes))}
 						{col(3, select('Status', 'status', records.status))}
 
-						{col(4, text('Start', 'startAt', null, { type: 'datetime-local' }))}
-						{col(4, text('End', 'endAt', null, { type: 'datetime-local' }))}
-						{col(4, text('Timezone', 'timezone', 'Asia/Kolkata'))}
+						{col(6, text('Start', 'startAt', null, { type: 'datetime-local' }))}
+						{col(6, text('End', 'endAt', null, { type: 'datetime-local' }))}
 					</Grid>
 				</Card>
 
@@ -263,9 +309,8 @@ function Event() {
 
 				<Card shadow="sm" p="lg" className="mb-20">
 					<Grid>
-						{col(4, text('Organizer Name', 'organizerName'))}
-						{col(4, text('Organizer URL', 'organizerUrl', 'https://'))}
-						{col(4, text('Event URL', 'eventUrl', 'https://'))}
+						{col(6, text('Organizer Name', 'organizerName'))}
+						{col(6, text('Organizer URL', 'organizerUrl', 'https://'))}
 					</Grid>
 				</Card>
 

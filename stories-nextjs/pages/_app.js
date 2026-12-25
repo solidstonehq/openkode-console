@@ -1,25 +1,46 @@
 import React from "react";
 React.useLayoutEffect = React.useEffect;
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from 'next/router'
 import { MantineProvider } from '@mantine/core';
 import { ModalsProvider } from '@mantine/modals';
 import { NotificationsProvider } from '@mantine/notifications';
+import { isAuthenticated } from '../services/dataService';
 
 import 'react-perfect-scrollbar/dist/css/styles.css';
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
 import "../public/assets/css/style.css";
 import "../public/assets/css/widgets.css";
 import "../public/assets/css/components/admin.css";
-import "../public/assets/css/components/client.css";
-import "../public/assets/css/components/pagination.css";
 import "../public/assets/css/responsive.css";
 import 'metismenujs/style';
-import "../public/assets/css/custom.css"
+
+// Every page needs a login except these.
+const PUBLIC_PATHS = ['/login-page', '/logout'];
+const isProtectedPath = (path) => !PUBLIC_PATHS.includes(path);
 
 function MyApp({ Component, pageProps }) {
     const router = useRouter()
+    const [authorized, setAuthorized] = useState(false);
+
+    useEffect(() => {
+        const check = (url) => {
+            const path = url.split('?')[0].split('#')[0];
+
+            if (isProtectedPath(path) && !isAuthenticated()) {
+                setAuthorized(false);
+                router.replace('/login-page');
+            } else {
+                setAuthorized(true);
+            }
+        };
+
+        check(router.asPath);
+
+        router.events.on('routeChangeStart', check);
+        return () => {
+            router.events.off('routeChangeStart', check);
+        }
+    }, []);
 
     useEffect(() => {
         if (typeof window !== "undefined") {
@@ -55,7 +76,7 @@ function MyApp({ Component, pageProps }) {
     <MantineProvider>
         <ModalsProvider>
     <NotificationsProvider position="top-right" zIndex={2077}> 
-        <Component {...pageProps} />
+        {!(isProtectedPath(router.pathname) && !authorized) && <Component {...pageProps} />}
         </NotificationsProvider>
         </ModalsProvider>
     </MantineProvider>

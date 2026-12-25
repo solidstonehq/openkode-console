@@ -1,4 +1,3 @@
-import Link from "next/link";
 import HeaderNew from "./../components/layout/headerNew";
 import Footer from "./../components/layout/footer";
 import { useRouter } from 'next/router';
@@ -113,15 +112,6 @@ function Login() {
                                                 </a>
                                             </li>
                                         </ul>
-                                        <div className="text-muted text-center">
-                                            Don't Have an Account?{" "}
-                                            <Link href="/page-register">
-                                                <a>
-                                                    Sign up now
-                                                </a>
-                                            </Link>
-
-                                        </div>
                                     </div>
                                 </div>
                             </div>

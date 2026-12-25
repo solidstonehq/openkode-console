@@ -7,7 +7,9 @@ export {
     getImageUrl,
     getViewCountText,
     slugify,
-    cleanSlug
+    cleanSlug,
+    randomSuffix,
+    eventSlugify
 }
 
 // Slug from a title: lowercase letters, digits and single hyphens only.
@@ -18,6 +20,22 @@ function slugify(value) {
 // Slug typed by hand: same rules, but keep a trailing hyphen so the next word can be typed.
 function cleanSlug(value) {
     return value.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/-{2,}/g, '-');
+}
+
+const SUFFIX_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
+
+// Random lowercase letters and digits, e.g. "k3x9qd7a".
+function randomSuffix(length = 8) {
+    const values = new Uint8Array(length);
+    window.crypto.getRandomValues(values);
+    return Array.from(values, (value) => SUFFIX_CHARS[value % SUFFIX_CHARS.length]).join('');
+}
+
+// Event slug: the title plus a random suffix, because the same organizer repeats event names.
+// "Bruno Product Hackathon 2027" + "xyzdgdgd" -> "bruno-product-hackathon-2027-xyzdgdgd"
+function eventSlugify(title, suffix) {
+    const base = slugify(title);
+    return base ? `${base}-${suffix}` : '';
 }
 
 const DEFAULT_IMAGE = '/assets/imgs/theme/foss.jpg'

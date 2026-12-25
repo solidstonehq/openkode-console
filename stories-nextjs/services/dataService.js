@@ -15,6 +15,7 @@ const CMS_API_SERVER   = 'http://localhost:9092'      //'http://192.168.186.77:9
 const EXCLUDE_ROUTES = ['users', 'useractivities/activity']
 
 export {
+    ADMIN_API_SERVER,
     get,
     head,
     post,
@@ -25,6 +26,7 @@ export {
     buildWhereFilter,
     buildOptions,
     getToken,
+    isAuthenticated,
     getUserRole,
     getAuthorId,
     getResponseContent,
@@ -203,6 +205,26 @@ async function head(route) {
 
 function getToken() {
     return sessionStorage.getItem(TOKEN_KEY);
+}
+
+// True when a token is stored and, if it is a JWT, has not expired. The backend still checks it on every call.
+function isAuthenticated() {
+    if (!global.window || !global.window.sessionStorage) return false;
+
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    if (!token) return false;
+
+    const parts = token.split('.');
+    if (parts.length === 3) {
+        try {
+            const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+            if (payload.exp && payload.exp * 1000 < Date.now()) return false;
+        } catch (e) {
+            // Not a readable JWT: treat it as an opaque token.
+        }
+    }
+
+    return true;
 }
 
 function getUserRole() {

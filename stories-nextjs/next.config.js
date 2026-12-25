@@ -21,22 +21,6 @@ const nextConfig = {
   generateBuildId: async () => {
     return '1.0.0'
   },
-  async rewrites() {
-    return [
-      {
-        source: '/rss.xml',
-        destination: "https://assets.openkode.io/contents/rss.xml"
-      },
-      {
-        source: '/sitemap.xml',
-        destination: "https://assets.openkode.io/contents/sitemap.xml"
-      },
-      {
-        source: '/ads.txt',
-        destination: "https://assets.openkode.io/contents/ads.txt"
-      }
-    ];
-  }
 }
 
 module.exports = nextConfig

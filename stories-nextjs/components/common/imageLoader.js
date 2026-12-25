@@ -59,7 +59,7 @@ const ImageLoader = ({imageUrl, updateCoverImage, type}) => {
 
 			<div className="d-flex justify-content-between mt-20 mb-20">
 				<TextInput label="Image Url (Paste the URL,If you have already uploaded image file)" placeholder="Image Url" defaultValue={url} onChange={(event) => setUrl(event.currentTarget.value)} style={{ width: '90%' }}/>
-				<Upload className="slick-list dragging mt-35" size={32} onClick={() => {
+				<Upload className="pointer mt-35" size={32} onClick={() => {
 					 setOpened(false);
 					 updateCoverImage(url);
 				}} />
@@ -69,7 +69,7 @@ const ImageLoader = ({imageUrl, updateCoverImage, type}) => {
         <div className="d-flex justify-content-between mb-20">
 			<TextInput label="Cover Image" placeholder="Cover Image" value={imageUrl}  style={{ width: '96%' }}/>
 			{!showLoder &&
-				<FileUpload className="slick-list dragging mt-35" size={32} onClick={() => setOpened(true)} />
+				<FileUpload className="pointer mt-35" size={32} onClick={() => setOpened(true)} />
 			}
 
 			{showLoder &&

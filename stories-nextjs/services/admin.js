@@ -1,4 +1,4 @@
-import { destroy, get, post, postFormData, put } from './dataService';
+import { destroy, get, getToken, post, postFormData, put } from './dataService';
 import { encrypt } from './crypto';
 
 // API routes
@@ -37,7 +37,7 @@ export const getStatus = async () => ['draft', 'review', 'approved', 'scheduled-
 
 export const getEventTypes = async () => ['CONFERENCE', 'MEETUP', 'WORKSHOP', 'HACKATHON', 'WEBINAR']
 
-export const getEventModes = async () => ['ONLINE', 'OFFLINE', 'BOTH']
+export const getEventModes = async () => ['ONLINE', 'INPERSON', 'HYBRID']
 
 export const getPaymentModes = async () => ['FREE', 'PAID', 'HYBRID']
 
@@ -292,6 +292,26 @@ export const getEvent = async (id) => (await get(`${EVENTS}/${id}`)).data;
 export const saveEvent = (event) => post(EVENTS, event);
 export const modifyEvent = (event, id) => put(`${EVENTS}/${id}`, event);
 export const deleteEvent = (id) => destroy(`${EVENTS}/${id}`);
+
+// Reads the schema.org Event data (application/ld+json) of the given pages, fetched by the server because browsers can't read other sites.
+export const fetchEventDetails = async (urls) => {
+    const response = await fetch('/api/fetch-event', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({ urls }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message);
+    }
+
+    return data.results;
+}
 
 export const getEvents = async (from, limit, filter = {}) => {
     let queryString = `from=${from}&limit=${limit}`
