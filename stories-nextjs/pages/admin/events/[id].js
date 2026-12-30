@@ -9,11 +9,12 @@ import DeleteButton from "../../../components/common/DeleteButton";
 import CreateStory from "../post/create-story";
 import ImageLoader from "../../../components/common/imageLoader";
 import Notify from "../../../components/notification/notify";
+import DateTimeInput from "../../../components/common/dateTimeInput";
 import { cleanSlug, eventSlugify, randomSuffix, slugify } from "../../../services/utils";
 import { buildFill, mapEventNode } from "../../../services/eventParser";
 import { TagsInput } from "react-tag-input-component";
 
-// Backend timestamps carry no zone ("2026-10-20T13:18:27"); datetime-local needs "YYYY-MM-DDTHH:mm".
+// Backend timestamps carry no zone ("2026-10-20T13:18:27"); the form keeps them as "YYYY-MM-DDTHH:mm" and shows them as DD/MM/YYYY HH:mm.
 const toInputValue = (value) => value ? value.substring(0, 16) : '';
 const toTimestamp = (value) => value ? (value.length === 16 ? `${value}:00` : value) : null;
 
@@ -49,6 +50,7 @@ function Event() {
 
 	const [eventId, setEventId] = useState('');
 	const [isFormValid, setIsFormValid] = useState(false);
+	const [dateErrors, setDateErrors] = useState({});
 	// Existing events keep their slug; new ones follow the title (plus a random suffix) until the slug is edited by hand.
 	const [slugEdited, setSlugEdited] = useState(false);
 	// Fixed for this form, so the slug doesn't change on every keystroke.
@@ -223,6 +225,15 @@ function Event() {
 		/>
 	);
 
+	const dateTime = (label, field) => (
+		<DateTimeInput
+			label={label}
+			value={event[field]}
+			onChange={(value) => updateValue(field, value)}
+			onErrorChange={(hasError) => setDateErrors((current) => ({ ...current, [field]: hasError }))}
+		/>
+	);
+
 	// Grid cell: full width on small screens, `md` of 12 columns on larger ones.
 	const col = (md, children) => (
 		<Grid.Col span={12} md={md}>
@@ -241,7 +252,7 @@ function Event() {
 						size="xs"
 						className="mr-10"
 						onClick={saveEventData}
-						disabled={!isFormValid}
+						disabled={!isFormValid || Object.values(dateErrors).some(Boolean)}
 						>
 						Save Event
 					</Button>
@@ -292,8 +303,8 @@ function Event() {
 						{col(3, select('Payment Mode', 'paymentMode', records.paymentModes))}
 						{col(3, select('Status', 'status', records.status))}
 
-						{col(6, text('Start', 'startAt', null, { type: 'datetime-local' }))}
-						{col(6, text('End', 'endAt', null, { type: 'datetime-local' }))}
+						{col(6, dateTime('Start', 'startAt'))}
+						{col(6, dateTime('End', 'endAt'))}
 					</Grid>
 				</Card>
 
